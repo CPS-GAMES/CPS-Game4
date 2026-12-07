@@ -1528,4 +1528,732 @@
               <button
                 data-letter="${opt}"
                 data-correct="${opt === q.answer}"
-                class="missing-opt-btn kid-btn w-20 h-24 sm:w-28 sm:h-32 rounded-3xl bg-gradient-to-b ${btnColors[idx % btnColors.length]} border-4 text-white text-5xl sm:text-6xl font-bold flex
+                class="missing-opt-btn kid-btn w-20 h-24 sm:w-28 sm:h-32 rounded-3xl bg-gradient-to-b ${btnColors[idx % btnColors.length]} border-4 text-white text-5xl sm:text-6xl font-bold flex items-center justify-center cursor-grab active:cursor-grabbing touch-none"
+              >
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      bindMissingLetterInteractions(q);
+    }
+
+    function buildCreativeMissingWordHtml(q) {
+      const theme = q.visualTheme || 'train';
+
+      // 1. Train Carriages on Tracks
+      if (theme === 'train') {
+        const cars = q.letters.map((ch) => {
+          if (ch === '_') {
+            return `
+              <div id="missing-drop-slot" class="animate-pulse-slot relative w-14 h-16 sm:w-20 sm:h-24 rounded-2xl bg-amber-100 border-4 border-dashed border-amber-500 flex items-center justify-center text-3xl sm:text-5xl font-bold text-amber-600 mb-3">
+                ?
+                <div class="w-4 h-4 rounded-full bg-slate-800 absolute -bottom-3 left-2"></div>
+                <div class="w-4 h-4 rounded-full bg-slate-800 absolute -bottom-3 right-2"></div>
+              </div>`;
+          }
+          return `
+            <div class="relative w-14 h-16 sm:w-20 sm:h-24 rounded-2xl bg-gradient-to-b from-sky-500 to-blue-700 border-3 border-sky-200 flex items-center justify-center text-3xl sm:text-5xl font-bold text-white shadow-md mb-3">
+              ${ch}
+              <div class="w-4 h-4 rounded-full bg-slate-800 absolute -bottom-3 left-2"></div>
+              <div class="w-4 h-4 rounded-full bg-slate-800 absolute -bottom-3 right-2"></div>
+            </div>`;
+        }).join('<div class="w-2 sm:w-3 h-1.5 bg-slate-700 self-center"></div>');
+
+        return `
+          <div class="flex flex-col items-center">
+            <div class="flex items-end justify-center flex-wrap gap-0.5 px-2">
+              <div class="text-4xl sm:text-5xl mr-1 mb-2">🚂</div>
+              ${cars}
+            </div>
+            <div class="w-full max-w-xl h-2 bg-amber-800 rounded-full mt-1"></div>
+          </div>`;
+      }
+
+      // 2. Colorful Floating Balloons
+      if (theme === 'balloons') {
+        const colors = ['from-rose-400 to-pink-600', 'from-sky-400 to-blue-600', 'from-emerald-400 to-green-600', 'from-purple-400 to-indigo-600', 'from-orange-400 to-red-500', 'from-teal-400 to-cyan-600'];
+        return `
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+            ${q.letters.map((ch, idx) => {
+              if (ch === '_') {
+                return `
+                  <div class="flex flex-col items-center">
+                    <div id="missing-drop-slot" class="animate-pulse-slot w-16 h-20 sm:w-22 sm:h-28 rounded-[50%] bg-amber-100 border-4 border-dashed border-amber-500 flex items-center justify-center text-3xl sm:text-5xl font-bold text-amber-600">
+                      ?
+                    </div>
+                    <div class="w-0.5 h-6 bg-slate-400"></div>
+                  </div>`;
+              }
+              return `
+                <div class="flex flex-col items-center">
+                  <div class="w-16 h-20 sm:w-22 sm:h-28 rounded-[50%] bg-gradient-to-b ${colors[idx % colors.length]} border-3 border-white flex items-center justify-center text-3xl sm:text-5xl font-bold text-white shadow-lg">
+                    ${ch}
+                  </div>
+                  <div class="w-0.5 h-6 bg-slate-400"></div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      // 3. Ice Cream Scoops on Cones
+      if (theme === 'icecream') {
+        const flavors = ['from-pink-300 to-pink-500', 'from-amber-200 to-yellow-400', 'from-emerald-300 to-teal-500', 'from-purple-300 to-indigo-500', 'from-orange-300 to-rose-400', 'from-sky-300 to-blue-500'];
+        return `
+          <div class="flex flex-wrap items-end justify-center gap-2 sm:gap-3">
+            ${q.letters.map((ch, idx) => {
+              const scoop = ch === '_'
+                ? `<div id="missing-drop-slot" class="animate-pulse-slot w-15 h-15 sm:w-20 sm:h-20 rounded-full bg-amber-100 border-4 border-dashed border-amber-500 flex items-center justify-center text-3xl sm:text-5xl font-bold text-amber-600 z-10">?</div>`
+                : `<div class="w-15 h-15 sm:w-20 sm:h-20 rounded-full bg-gradient-to-b ${flavors[idx % flavors.length]} border-3 border-white flex items-center justify-center text-3xl sm:text-5xl font-bold text-slate-900 shadow-md z-10">${ch}</div>`;
+              return `
+                <div class="flex flex-col items-center">
+                  ${scoop}
+                  <div class="w-0 h-0 border-l-[24px] border-l-transparent border-r-[24px] border-r-transparent border-t-[36px] border-t-amber-500 -mt-2"></div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      // 4. Sparkling Treasure Boxes
+      if (theme === 'treasure') {
+        return `
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+            ${q.letters.map((ch) => {
+              if (ch === '_') {
+                return `
+                  <div id="missing-drop-slot" class="animate-pulse-slot w-16 h-20 sm:w-22 sm:h-26 rounded-2xl bg-amber-100 border-4 border-dashed border-amber-500 flex items-center justify-center text-3xl sm:text-5xl font-bold text-amber-600">
+                    ?
+                  </div>`;
+              }
+              return `
+                <div class="w-16 h-20 sm:w-22 sm:h-26 rounded-2xl bg-gradient-to-b from-amber-500 to-amber-700 border-4 border-yellow-300 flex items-center justify-center text-3xl sm:text-5xl font-bold text-white shadow-lg relative">
+                  <div class="absolute top-1.5 inset-x-0 h-1 bg-yellow-300/70"></div>
+                  ${ch}
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      // 5. Letters Carried by Cute Cartoon Animals
+      const animalEars = ['🐰', '🐻', '🐵', '🦉', '🦊', '🐼'];
+      return `
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+          ${q.letters.map((ch, idx) => {
+            const critter = animalEars[idx % animalEars.length];
+            if (ch === '_') {
+              return `
+                <div class="flex flex-col items-center">
+                  <span class="text-2xl sm:text-3xl -mb-1">${critter}</span>
+                  <div id="missing-drop-slot" class="animate-pulse-slot w-16 h-20 sm:w-22 sm:h-26 rounded-3xl bg-amber-100 border-4 border-dashed border-amber-500 flex items-center justify-center text-3xl sm:text-5xl font-bold text-amber-600">
+                    ?
+                  </div>
+                </div>`;
+            }
+            return `
+              <div class="flex flex-col items-center">
+                <span class="text-2xl sm:text-3xl -mb-1">${critter}</span>
+                <div class="w-16 h-20 sm:w-22 sm:h-26 rounded-3xl bg-gradient-to-b from-indigo-500 to-purple-600 border-4 border-indigo-200 flex items-center justify-center text-3xl sm:text-5xl font-bold text-white shadow-lg">
+                  ${ch}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function bindMissingLetterInteractions(q) {
+      const slot = document.getElementById('missing-drop-slot');
+      const buttons = document.querySelectorAll('.missing-opt-btn');
+
+      buttons.forEach(btn => {
+        let startX = 0, startY = 0, isDragging = false, ghost = null;
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (state.isTransitioning) return;
+          unlockAudio();
+          startX = e.clientX;
+          startY = e.clientY;
+          isDragging = false;
+          btn.setPointerCapture(e.pointerId);
+        });
+
+        btn.addEventListener('pointermove', (e) => {
+          if (state.isTransitioning || !btn.hasPointerCapture(e.pointerId)) return;
+          const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+          if (!isDragging && dist > 10) {
+            isDragging = true;
+            ghost = btn.cloneNode(true);
+            ghost.classList.add('dragging-letter-ghost');
+            ghost.style.width = `${btn.offsetWidth}px`;
+            ghost.style.height = `${btn.offsetHeight}px`;
+            document.body.appendChild(ghost);
+            btn.style.opacity = '0.35';
+          }
+          if (isDragging && ghost) {
+            ghost.style.left = `${e.clientX - btn.offsetWidth / 2}px`;
+            ghost.style.top = `${e.clientY - btn.offsetHeight / 2}px`;
+          }
+        });
+
+        const handleEnd = (e) => {
+          if (btn.hasPointerCapture(e.pointerId)) {
+            btn.releasePointerCapture(e.pointerId);
+          }
+          if (state.isTransitioning) {
+            if (ghost) ghost.remove();
+            btn.style.opacity = '1';
+            return;
+          }
+
+          const letter = btn.getAttribute('data-letter');
+          const isCorrect = btn.getAttribute('data-correct') === 'true';
+
+          if (isDragging) {
+            if (ghost) ghost.remove();
+            btn.style.opacity = '1';
+            const rect = slot.getBoundingClientRect();
+            const pad = 40;
+            if (
+              e.clientX >= rect.left - pad &&
+              e.clientX <= rect.right + pad &&
+              e.clientY >= rect.top - pad &&
+              e.clientY <= rect.bottom + pad
+            ) {
+              evaluateMissingLetterChoice(q, letter, isCorrect, btn, slot);
+            }
+          } else {
+            evaluateMissingLetterChoice(q, letter, isCorrect, btn, slot);
+          }
+          isDragging = false;
+        };
+
+        btn.addEventListener('pointerup', handleEnd);
+        btn.addEventListener('pointercancel', handleEnd);
+      });
+    }
+
+    // Physical Keyboard Support for Missing Letter Questions
+    window.addEventListener('keydown', (e) => {
+      if (state.isTransitioning) return;
+      const q = state.deck[state.currentIndex];
+      if (!q || q.type !== 'missing') return;
+      if (document.getElementById('screen-play').classList.contains('hidden')) return;
+
+      const pressed = e.key;
+      if (!/^[a-zA-Z]$/.test(pressed)) return;
+
+      const slot = document.getElementById('missing-drop-slot');
+      const matchingBtn = Array.from(document.querySelectorAll('.missing-opt-btn'))
+        .find(b => b.getAttribute('data-letter').toLowerCase() === pressed.toLowerCase());
+
+      if (matchingBtn) {
+        const letter = matchingBtn.getAttribute('data-letter');
+        const isCorrect = matchingBtn.getAttribute('data-correct') === 'true';
+        evaluateMissingLetterChoice(q, letter, isCorrect, matchingBtn, slot);
+      }
+    });
+
+    function evaluateMissingLetterChoice(q, letter, isCorrect, btnEl, slotEl) {
+      if (isCorrect) {
+        slotEl.textContent = letter;
+        slotEl.classList.remove('animate-pulse-slot', 'border-dashed', 'bg-amber-100', 'text-amber-600');
+        slotEl.classList.add('bg-gradient-to-b', 'from-emerald-400', 'to-green-600', 'border-emerald-200', 'text-white', 'scale-110');
+        btnEl.style.visibility = 'hidden';
+        onCorrectAnswer(`Yes! ${q.word}!`);
+      } else {
+        btnEl.classList.remove('animate-shake');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('animate-shake');
+        onWrongAnswer();
+      }
+    }
+
+    /*************************************************************************
+     * 9. ACTIVITY 2: CATCH THE WORD (7 CARRIER TYPES + PAUSE ACCESSIBILITY)
+     *************************************************************************/
+    function toggleCatchMotion() {
+      unlockAudio();
+      playPop();
+      state.motionPaused = !state.motionPaused;
+      const stage = document.getElementById('activity-stage');
+      const icon = document.getElementById('motion-icon');
+      const text = document.getElementById('motion-text');
+
+      if (state.motionPaused) {
+        stage.classList.add('motion-paused');
+        icon.textContent = '▶️';
+        text.textContent = 'Resume Movement';
+      } else {
+        stage.classList.remove('motion-paused');
+        icon.textContent = '⏸️';
+        text.textContent = 'Pause Movement';
+      }
+    }
+
+    function renderCatchWordActivity(stage, q) {
+      const items = shuffleArray(q.items);
+      const colors = ['#f43f5e', '#3b82f6', '#10b981', '#a855f7'];
+      const motionClass = `carrier-${q.carrier || 'balloon'}`;
+
+      if (state.motionPaused) {
+        stage.classList.add('motion-paused');
+      } else {
+        stage.classList.remove('motion-paused');
+      }
+
+      stage.innerHTML = `
+        <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 py-4 px-2 max-w-3xl">
+          ${items.map((word, idx) => {
+            const isCorrect = word === q.target;
+            const col = colors[idx % colors.length];
+            const delay = (idx * 0.7).toFixed(2);
+            return `
+              <button
+                data-correct="${isCorrect}"
+                onclick="handleCatchWordTap(this, '${word}', ${isCorrect})"
+                style="animation-delay: ${delay}s;"
+                class="${motionClass} kid-btn rounded-[2.2rem] p-4 sm:p-5 bg-white border-4 border-sky-200 flex items-center justify-center gap-4 cursor-pointer min-h-[116px] sm:min-h-[132px]"
+              >
+                ${buildCarrierSvg(q.carrier, col)}
+                <span class="text-3xl sm:text-4xl font-bold text-slate-800 tracking-wide">${word}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function buildCarrierSvg(carrier, color) {
+      switch (carrier) {
+        case 'butterfly':
+          return `
+            <svg width="64" height="54" viewBox="0 0 64 54" class="shrink-0">
+              <ellipse cx="20" cy="18" rx="15" ry="12" fill="${color}"/>
+              <ellipse cx="44" cy="18" rx="15" ry="12" fill="${color}"/>
+              <ellipse cx="21" cy="36" rx="11" ry="10" fill="${color}" opacity="0.8"/>
+              <ellipse cx="43" cy="36" rx="11" ry="10" fill="${color}" opacity="0.8"/>
+              <rect x="29" y="10" width="6" height="34" rx="3" fill="#1e293b"/>
+            </svg>`;
+        case 'bubble':
+          return `
+            <svg width="62" height="62" viewBox="0 0 62 62" class="shrink-0">
+              <circle cx="31" cy="31" r="26" fill="${color}" opacity="0.25" stroke="${color}" stroke-width="4"/>
+              <ellipse cx="22" cy="20" rx="7" ry="4" fill="#ffffff" opacity="0.9" transform="rotate(-25 22 20)"/>
+            </svg>`;
+        case 'train':
+          return `
+            <svg width="68" height="54" viewBox="0 0 70 54" class="shrink-0">
+              <rect x="8" y="16" width="50" height="24" rx="6" fill="${color}"/>
+              <rect x="38" y="8" width="18" height="14" rx="3" fill="${color}"/>
+              <rect x="14" y="8" width="8" height="10" rx="2" fill="#334155"/>
+              <circle cx="20" cy="43" r="7" fill="#1e293b"/>
+              <circle cx="46" cy="43" r="7" fill="#1e293b"/>
+            </svg>`;
+        case 'fish':
+          return `
+            <svg width="68" height="52" viewBox="0 0 70 52" class="shrink-0">
+              <polygon points="52,26 68,12 68,40" fill="${color}"/>
+              <ellipse cx="32" cy="26" rx="24" ry="16" fill="${color}"/>
+              <circle cx="20" cy="22" r="4" fill="#ffffff"/>
+              <circle cx="19" cy="22" r="2" fill="#0f172a"/>
+            </svg>`;
+        case 'frog':
+          return `
+            <svg width="64" height="56" viewBox="0 0 64 56" class="shrink-0">
+              <circle cx="22" cy="16" r="8" fill="#22c55e"/>
+              <circle cx="42" cy="16" r="8" fill="#22c55e"/>
+              <circle cx="22" cy="16" r="4.5" fill="#ffffff"/>
+              <circle cx="42" cy="16" r="4.5" fill="#ffffff"/>
+              <circle cx="22" cy="16" r="2" fill="#0f172a"/>
+              <circle cx="42" cy="16" r="2" fill="#0f172a"/>
+              <ellipse cx="32" cy="34" rx="22" ry="16" fill="#22c55e"/>
+              <path d="M22 35 Q32 43 42 35" stroke="#14532d" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>`;
+        case 'rocket':
+          return `
+            <svg width="60" height="64" viewBox="0 0 60 64" class="shrink-0">
+              <path d="M30 4 C44 18 46 38 42 50 L18 50 C14 38 16 18 30 4 Z" fill="${color}"/>
+              <circle cx="30" cy="27" r="7" fill="#e0f2fe"/>
+              <polygon points="18,40 8,52 18,50" fill="#facc15"/>
+              <polygon points="42,40 52,52 42,50" fill="#facc15"/>
+            </svg>`;
+        default: // balloon
+          return `
+            <svg width="58" height="68" viewBox="0 0 60 72" class="shrink-0">
+              <ellipse cx="30" cy="27" rx="22" ry="24" fill="${color}"/>
+              <rect x="23" y="55" width="14" height="11" rx="2" fill="#92400e"/>
+              <line x1="22" y1="48" x2="24" y2="55" stroke="#64748b" stroke-width="2"/>
+              <line x1="38" y1="48" x2="36" y2="55" stroke="#64748b" stroke-width="2"/>
+            </svg>`;
+      }
+    }
+
+    function handleCatchWordTap(btnEl, word, isCorrect) {
+      if (state.isTransitioning) return;
+      unlockAudio();
+
+      if (isCorrect) {
+        playPop();
+        btnEl.classList.add('bg-emerald-400', 'border-emerald-200', 'scale-110');
+        onCorrectAnswer(`You caught ${word}!`);
+      } else {
+        btnEl.classList.remove('animate-shake');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('animate-shake');
+        onWrongAnswer();
+      }
+    }
+
+    /*************************************************************************
+     * 10. ACTIVITY 3: CHOOSE THE CORRECT ANSWER (INCLUDING Q36 SHAPE CARDS)
+     *************************************************************************/
+    function renderChooseAnswerActivity(stage, q) {
+      const shuffledOpts = shuffleArray(q.options);
+
+      // Special interactive visual-shape cards for Question #36 ("Find the star shape!")
+      if (q.visual === 'three_shapes_pick_star') {
+        const shapeCards = {
+          Circle: `
+            <svg width="115" height="115" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="48" fill="#38bdf8" stroke="#0284c7" stroke-width="6"/>
+            </svg>`,
+          Square: `
+            <svg width="115" height="115" viewBox="0 0 120 120">
+              <rect x="16" y="16" width="88" height="88" rx="8" fill="#f43f5e" stroke="#be123c" stroke-width="6"/>
+            </svg>`,
+          Star: `
+            <svg width="120" height="120" viewBox="0 0 120 120">
+              <polygon points="60,8 75,42 112,46 84,71 92,108 60,89 28,108 36,71 8,46 45,42" fill="#facc15" stroke="#eab308" stroke-width="6" stroke-linejoin="round"/>
+            </svg>`
+        };
+
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-7 w-full max-w-3xl py-4">
+            ${shuffledOpts.map(shapeName => {
+              const isCorrect = shapeName === q.answer;
+              return `
+                <button
+                  data-correct="${isCorrect}"
+                  onclick="handleChooseTap(this, '${shapeName}', ${isCorrect})"
+                  class="kid-btn bg-indigo-950/90 hover:bg-indigo-900 border-4 border-indigo-300 rounded-[2rem] p-6 flex flex-col items-center justify-center cursor-pointer"
+                >
+                  ${shapeCards[shapeName]}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      const btnStyles = [
+        'from-sky-400 to-blue-600 border-sky-200',
+        'from-purple-400 to-indigo-600 border-purple-200',
+        'from-amber-400 to-orange-500 border-amber-200'
+      ];
+
+      stage.innerHTML = `
+        <div class="flex flex-col items-center justify-center gap-6 w-full">
+          <!-- Accurate Visual Picture / Number / Shape Box -->
+          <div class="bg-gradient-to-b from-slate-50 to-sky-50 border-4 border-sky-200 rounded-[2rem] p-4 sm:p-6 shadow-inner flex items-center justify-center min-h-[190px] w-full max-w-xl">
+            ${buildChooseVisualSvg(q.visual)}
+          </div>
+
+          <!-- 3 Randomized Large Word Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-5 w-full max-w-2xl">
+            ${shuffledOpts.map((opt, idx) => {
+              const isCorrect = opt === q.answer;
+              return `
+                <button
+                  data-correct="${isCorrect}"
+                  onclick="handleChooseTap(this, '${opt}', ${isCorrect})"
+                  class="kid-btn bg-gradient-to-b ${btnStyles[idx % btnStyles.length]} text-white text-3xl sm:text-4xl font-bold py-4 sm:py-5 px-6 rounded-3xl border-4 cursor-pointer"
+                >
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildChooseVisualSvg(visual) {
+      if (visual === 'six_apples') {
+        const oneApple = `
+          <button onclick="playPop(); this.classList.add('scale-125'); setTimeout(()=>this.classList.remove('scale-125'),220)" class="transition-transform cursor-pointer p-1" title="Tap to count!">
+            <svg width="66" height="66" viewBox="0 0 70 70">
+              <path d="M35 16 Q38 6 48 8" stroke="#15803d" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <ellipse cx="44" cy="12" rx="8" ry="4" fill="#22c55e" transform="rotate(-20 44 12)"/>
+              <path d="M35 20 C20 15 10 28 13 45 C16 60 28 65 35 61 C42 65 54 60 57 45 C60 28 50 15 35 20 Z" fill="#ef4444"/>
+              <ellipse cx="24" cy="31" rx="4" ry="8" fill="#fca5a5" opacity="0.7" transform="rotate(-15 24 31)"/>
+            </svg>
+          </button>`;
+        return `
+          <div class="flex flex-col items-center">
+            <div class="grid grid-cols-3 gap-3 sm:gap-5">${Array(6).fill(oneApple).join('')}</div>
+            <span class="text-xs sm:text-sm font-bold text-slate-400 mt-1">Tap each apple to count!</span>
+          </div>`;
+      }
+
+      if (visual === 'number_6') {
+        return `<div class="text-8xl sm:text-9xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-orange-400 to-red-600 drop-shadow-md leading-none py-2">6</div>`;
+      }
+
+      if (visual === 'seven_balloons') {
+        const palette = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#ec4899'];
+        return `
+          <div class="flex flex-col items-center">
+            <div class="flex flex-wrap justify-center gap-2 sm:gap-3 max-w-md">
+              ${palette.map((c, i) => `
+                <button onclick="playPop(); this.classList.add('scale-125'); setTimeout(()=>this.classList.remove('scale-125'),220)" class="transition-transform cursor-pointer" title="Balloon ${i + 1}">
+                  <svg width="54" height="74" viewBox="0 0 60 82">
+                    <path d="M30 52 Q27 66 32 78" stroke="#64748b" stroke-width="2.5" fill="none"/>
+                    <ellipse cx="30" cy="27" rx="20" ry="24" fill="${c}"/>
+                    <ellipse cx="23" cy="19" rx="4" ry="7" fill="#ffffff" opacity="0.55" transform="rotate(-18 23 19)"/>
+                    <polygon points="26,51 34,51 30,56" fill="${c}"/>
+                  </svg>
+                </button>
+              `).join('')}
+            </div>
+            <span class="text-xs sm:text-sm font-bold text-slate-400 mt-1">Tap each balloon to count!</span>
+          </div>`;
+      }
+
+      if (visual === 'number_7') {
+        return `<div class="text-8xl sm:text-9xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-pink-500 to-purple-600 drop-shadow-md leading-none py-2">7</div>`;
+      }
+
+      if (visual === 'yellow_banana') {
+        return `
+          <svg width="170" height="145" viewBox="0 0 180 150">
+            <path d="M30 105 C65 135 135 115 152 35 C154 26 144 22 139 30 C120 82 72 95 36 86 C26 84 22 98 30 105 Z" fill="#facc15" stroke="#eab308" stroke-width="4"/>
+            <path d="M141 28 L149 20" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+            <path d="M28 97 L22 103" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+          </svg>`;
+      }
+
+      if (visual === 'yellow_circle') {
+        return `<svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="#facc15" stroke="#eab308" stroke-width="6"/></svg>`;
+      }
+
+      if (visual === 'green_frog') {
+        return `
+          <svg width="150" height="140" viewBox="0 0 100 100">
+            <circle cx="34" cy="28" r="13" fill="#22c55e"/>
+            <circle cx="66" cy="28" r="13" fill="#22c55e"/>
+            <circle cx="34" cy="28" r="8" fill="#ffffff"/>
+            <circle cx="66" cy="28" r="8" fill="#ffffff"/>
+            <circle cx="35" cy="28" r="4" fill="#0f172a"/>
+            <circle cx="65" cy="28" r="4" fill="#0f172a"/>
+            <ellipse cx="50" cy="58" rx="34" ry="26" fill="#22c55e"/>
+            <ellipse cx="50" cy="64" rx="24" ry="15" fill="#86efac"/>
+            <path d="M33 56 Q50 70 67 56" stroke="#14532d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </svg>`;
+      }
+
+      if (visual === 'green_circle') {
+        return `<svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="#22c55e" stroke="#15803d" stroke-width="6"/></svg>`;
+      }
+
+      if (visual === 'square_shape') {
+        return `<svg width="150" height="150" viewBox="0 0 150 150"><rect x="20" y="20" width="110" height="110" rx="8" fill="#3b82f6" stroke="#1d4ed8" stroke-width="6"/></svg>`;
+      }
+
+      if (visual === 'square_window') {
+        return `
+          <svg width="180" height="160" viewBox="0 0 180 160">
+            <polygon points="90,12 20,66 160,66" fill="#ef4444" stroke="#b91c1c" stroke-width="4"/>
+            <rect x="34" y="66" width="112" height="82" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="4"/>
+            <rect x="58" y="78" width="64" height="64" fill="#38bdf8" stroke="#1d4ed8" stroke-width="6"/>
+            <line x1="90" y1="78" x2="90" y2="142" stroke="#1d4ed8" stroke-width="5"/>
+            <line x1="58" y1="110" x2="122" y2="110" stroke="#1d4ed8" stroke-width="5"/>
+          </svg>`;
+      }
+
+      if (visual === 'star_shape') {
+        return `
+          <svg width="160" height="160" viewBox="0 0 160 160">
+            <polygon points="80,12 100,56 148,62 112,95 122,143 80,119 38,143 48,95 12,62 60,56" fill="#facc15" stroke="#eab308" stroke-width="6" stroke-linejoin="round"/>
+          </svg>`;
+      }
+
+      return '';
+    }
+
+    function handleChooseTap(btnEl, word, isCorrect) {
+      if (state.isTransitioning) return;
+      unlockAudio();
+
+      if (isCorrect) {
+        btnEl.classList.remove('from-sky-400', 'to-blue-600', 'from-purple-400', 'to-indigo-600', 'from-amber-400', 'to-orange-500');
+        btnEl.classList.add('from-emerald-400', 'to-green-600', 'scale-105');
+        onCorrectAnswer(`Great job! ${word}!`);
+      } else {
+        btnEl.classList.remove('animate-shake');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('animate-shake');
+        onWrongAnswer();
+      }
+    }
+
+    /*************************************************************************
+     * 11. FEEDBACK, SURPRISE MILESTONES (6, 12, 18, 24, 30) & GRAND FINALE (36)
+     *************************************************************************/
+    function showFeedback(text, isSuccess) {
+      const pill = document.getElementById('feedback-pill');
+      pill.textContent = text;
+      pill.classList.remove('hidden', 'bg-emerald-500', 'text-white', 'bg-amber-100', 'text-amber-800', 'border-2', 'border-amber-300');
+      if (isSuccess) {
+        pill.classList.add('bg-emerald-500', 'text-white');
+      } else {
+        pill.classList.add('bg-amber-100', 'text-amber-800', 'border-2', 'border-amber-300');
+      }
+    }
+
+    function hideFeedback() {
+      document.getElementById('feedback-pill').classList.add('hidden');
+    }
+
+    function onWrongAnswer() {
+      state.wrongAttempts++;
+      playGentleWrongSound();
+
+      const msg = RETRY_PHRASES[state.wrongAttempts % RETRY_PHRASES.length];
+      showFeedback(`💫 ${msg}`, false);
+      speak(msg, true);
+
+      // Gentle visual hint after 2 incorrect attempts
+      if (state.wrongAttempts >= 2) {
+        const correctTarget = document.querySelector('[data-correct="true"]');
+        if (correctTarget) correctTarget.classList.add('animate-hint');
+      }
+    }
+
+    function onCorrectAnswer(wordPronunciation) {
+      if (state.isTransitioning) return;
+      state.isTransitioning = true;
+
+      state.completedCount++;
+      updateHud();
+
+      playClappingAndSparkle();
+      burstConfetti(window.innerWidth / 2, window.innerHeight * 0.45, 75);
+
+      const mascotEl = document.getElementById('mascot-avatar');
+      mascotEl.classList.remove('animate-mascot-idle');
+      mascotEl.classList.add('animate-mascot-dance');
+
+      const praise = ENCOURAGING_PHRASES[Math.floor(Math.random() * ENCOURAGING_PHRASES.length)];
+      showFeedback(`⭐ ${praise} ${wordPronunciation}`, true);
+      speak(`${praise} ${wordPronunciation}`, true);
+
+      setTimeout(() => {
+        if (state.completedCount >= 36) {
+          showGrandFinale();
+        } else if (state.completedCount % 6 === 0) {
+          triggerMilestoneSurprise(state.completedCount);
+        } else {
+          state.currentIndex++;
+          renderCurrentQuestion();
+        }
+      }, 2100);
+    }
+
+    function triggerMilestoneSurprise(count) {
+      const milestones = {
+        6: {
+          title: 'Dancing Monkey Party!',
+          desc: '6 Golden Stars! Look at the happy monkey dancing with bananas!',
+          svg: CHARACTER_SVGS.dancingMonkey,
+          voice: 'Surprise! You earned six stars! Look at the dancing monkey!'
+        },
+        12: {
+          title: 'Magical Treasure Box!',
+          desc: '12 Golden Stars! You opened a sparkling treasure chest of gems!',
+          svg: CHARACTER_SVGS.treasureBox,
+          voice: 'Surprise! Twelve stars! You unlocked a magical treasure box!'
+        },
+        18: {
+          title: 'Funny Dinosaur Dance!',
+          desc: '18 Golden Stars! Halfway there! The friendly dinosaur is dancing for you!',
+          svg: CHARACTER_SVGS.funnyDino,
+          voice: 'Surprise! Eighteen stars! Look at the funny dinosaur dance!'
+        },
+        24: {
+          title: 'Rainbow Celebration!',
+          desc: '24 Golden Stars! A magical rainbow is shining across Math Adventure Land!',
+          svg: CHARACTER_SVGS.rainbowCelebration,
+          voice: 'Surprise! Twenty-four stars! What a wonderful rainbow celebration!'
+        },
+        30: {
+          title: 'Rocket Launch Blast-Off!',
+          desc: '30 Golden Stars! 3, 2, 1, Blast Off! Only 6 more stars to the Grand Finale!',
+          svg: CHARACTER_SVGS.rocketLaunch,
+          voice: 'Surprise! Thirty stars! Three, two, one, rocket launch!'
+        }
+      };
+
+      const m = milestones[count];
+      if (!m) {
+        state.currentIndex++;
+        renderCurrentQuestion();
+        return;
+      }
+
+      playMilestoneFanfare();
+      burstConfetti(window.innerWidth / 2, window.innerHeight * 0.35, 95);
+
+      document.getElementById('milestone-badge').textContent = `🎁 ${count} / 36 Stars Surprise!`;
+      document.getElementById('milestone-visual').innerHTML = m.svg;
+      document.getElementById('milestone-title').textContent = m.title;
+      document.getElementById('milestone-desc').textContent = m.desc;
+      document.getElementById('milestone-modal').classList.remove('hidden');
+
+      speak(m.voice, true);
+    }
+
+    function closeMilestoneModal() {
+      playPop();
+      document.getElementById('milestone-modal').classList.add('hidden');
+      state.currentIndex++;
+      renderCurrentQuestion();
+    }
+
+    function showGrandFinale() {
+      updateParkScenery(30); // Starry Space Theme
+      showScreen('screen-finale');
+
+      // Dancing Cartoon Characters Row
+      document.getElementById('finale-characters-row').innerHTML = `
+        <div class="w-16 h-16 sm:w-22 sm:h-22">${CHARACTER_SVGS.dancingMonkey}</div>
+        <div class="w-16 h-16 sm:w-22 sm:h-22">${CHARACTER_SVGS.funnyDino}</div>
+        <div class="w-16 h-16 sm:w-22 sm:h-22 animate-mascot-dance">${CHARACTER_SVGS.monsterGuide}</div>
+        <div class="w-16 h-16 sm:w-22 sm:h-22">${CHARACTER_SVGS.rocketLaunch}</div>
+      `;
+
+      // All 36 Golden Stars
+      document.getElementById('finale-36-stars').innerHTML = Array(36).fill('⭐').join('');
+
+      playVictoryFanfare();
+      startFinaleFireworks();
+
+      speak(
+        "Wow! You did it! You completed all the challenges! You are a brilliant math superstar! We are so proud of you!",
+        true
+      );
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateBgStars();
+      updateHud();
+      if ('speechSynthesis' in window) {
+        refreshFemaleVoiceList();
+        window.speechSynthesis.addEventListener('voiceschanged', refreshFemaleVoiceList);
+        setTimeout(refreshFemaleVoiceList, 300);
+      }
+    });
+  </script>
+</body>
+</html>
