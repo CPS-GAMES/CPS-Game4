@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Math Adventure Land – Mixed Revision Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Fredoka', 'Comic Sans MS', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.9s ease;
+    }
+
+    /* 6 Dynamic Amusement Park Zone Themes */
+    body.park-theme-0 {
+      /* Balloon & Rainbow Meadow */
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 54%, #86efac 55%, #22c55e 100%);
+    }
+    body.park-theme-1 {
+      /* Candy Land & Ice Cream Hills */
+      background: linear-gradient(180deg, #f472b6 0%, #fbcfe8 54%, #fef08a 55%, #f59e0b 100%);
+    }
+    body.park-theme-2 {
+      /* Magical Butterfly Garden */
+      background: linear-gradient(180deg, #60a5fa 0%, #ddd6fe 53%, #6ee7b7 54%, #10b981 100%);
+    }
+    body.park-theme-3 {
+      /* Roller Coaster & Choo-Choo Valley */
+      background: linear-gradient(180deg, #fb923c 0%, #fed7aa 54%, #a3e635 55%, #65a30d 100%);
+    }
+    body.park-theme-4 {
+      /* Friendly Monster Fairground */
+      background: linear-gradient(180deg, #a855f7 0%, #e9d5ff 54%, #5eead4 55%, #0d9488 100%);
+    }
+    body.park-theme-5 {
+      /* Outer Space Star Adventure */
+      background: radial-gradient(circle at 50% 25%, #4c1d95 0%, #1e1b4b 58%, #090d16 100%);
+    }
+
+    /* Ambient Park Animations */
+    @keyframes driftCloud {
+      0% { transform: translateX(-200px); }
+      100% { transform: translateX(calc(100vw + 200px)); }
+    }
+    @keyframes chugTrainBg {
+      0% { transform: translateX(-260px); }
+      100% { transform: translateX(calc(100vw + 260px)); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes mascotBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    @keyframes mascotDance {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      20% { transform: translateY(-26px) rotate(-12deg) scale(1.15); }
+      45% { transform: translateY(0) rotate(10deg) scale(1.06); }
+      70% { transform: translateY(-20px) rotate(-8deg) scale(1.12); }
+    }
+    @keyframes pulseSlot {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.8); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-10px) rotate(-4deg); }
+      40% { transform: translateX(10px) rotate(4deg); }
+      60% { transform: translateX(-7px) rotate(-2deg); }
+      80% { transform: translateX(7px) rotate(2deg); }
+    }
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.95); }
+      50% { transform: scale(1.09); box-shadow: 0 0 0 15px rgba(34, 197, 94, 0); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.55); opacity: 0; }
+      75% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes rocketLaunch {
+      0% { transform: translateY(30px) scale(0.95); }
+      50% { transform: translateY(-25px) scale(1.05); }
+      100% { transform: translateY(30px) scale(0.95); }
+    }
+
+    /* 7 Catch-the-Word Carrier Motions (Paused when .motion-paused is active) */
+    @keyframes flyButterfly {
+      0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
+      25% { transform: translate(14px, -16px) rotate(3deg); }
+      50% { transform: translate(0px, -24px) rotate(-2deg); }
+      75% { transform: translate(-14px, -10px) rotate(2deg); }
+    }
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(8px) scale(1); }
+      50% { transform: translateY(-18px) scale(1.04); }
+    }
+    @keyframes moveTrainCar {
+      0%, 100% { transform: translateX(-16px); }
+      50% { transform: translateX(16px); }
+    }
+    @keyframes swimFish {
+      0%, 100% { transform: translate(-14px, 4px) rotate(-2deg); }
+      50% { transform: translate(14px, -8px) rotate(2deg); }
+    }
+    @keyframes jumpFrog {
+      0%, 100% { transform: translateY(4px) scaleY(0.96); }
+      40% { transform: translateY(-24px) scaleY(1.05); }
+      70% { transform: translateY(0px) scaleY(0.98); }
+    }
+    @keyframes flyRocket {
+      0%, 100% { transform: translate(-8px, 10px) rotate(-4deg); }
+      50% { transform: translate(10px, -18px) rotate(4deg); }
+    }
+    @keyframes driftBalloon {
+      0%, 100% { transform: translateY(-14px) rotate(-3deg); }
+      50% { transform: translateY(12px) rotate(3deg); }
+    }
+
+    .carrier-butterfly { animation: flyButterfly 4.6s ease-in-out infinite; }
+    .carrier-bubble    { animation: floatBubble 4.2s ease-in-out infinite; }
+    .carrier-train     { animation: moveTrainCar 4.4s ease-in-out infinite; }
+    .carrier-fish      { animation: swimFish 4.5s ease-in-out infinite; }
+    .carrier-frog      { animation: jumpFrog 3.6s ease-in-out infinite; }
+    .carrier-rocket    { animation: flyRocket 4.2s ease-in-out infinite; }
+    .carrier-balloon   { animation: driftBalloon 4.5s ease-in-out infinite; }
+
+    .motion-paused .carrier-butterfly,
+    .motion-paused .carrier-bubble,
+    .motion-paused .carrier-train,
+    .motion-paused .carrier-fish,
+    .motion-paused .carrier-frog,
+    .motion-paused .carrier-rocket,
+    .motion-paused .carrier-balloon {
+      animation-play-state: paused !important;
+      transform: none !important;
+    }
+
+    .animate-cloud-1 { animation: driftCloud 48s linear infinite; }
+    .animate-cloud-2 { animation: driftCloud 34s linear infinite; }
+    .animate-bg-train { animation: chugTrainBg 28s linear infinite; }
+    .animate-mascot-idle { animation: mascotBounce 2.2s ease-in-out infinite; }
+    .animate-mascot-dance { animation: mascotDance 0.85s ease-in-out infinite; }
+    .animate-pulse-slot { animation: pulseSlot 1.7s infinite; }
+    .animate-shake { animation: gentleShake 0.55s ease-in-out; }
+    .animate-hint { animation: hintPulse 1.1s infinite !important; outline: 5px solid #22c55e; }
+    .animate-pop-in { animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-rocket { animation: rocketLaunch 2s ease-in-out infinite; }
+
+    /* Chunky Tactile Kid Buttons */
+    .kid-btn {
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.2), 0 12px 20px rgba(0, 0, 0, 0.14);
+    }
+    .kid-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+    }
+    .kid-btn:active {
+      transform: translateY(4px) scale(0.98);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22), 0 5px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .dragging-letter-ghost {
+      position: fixed !important;
+      z-index: 9999 !important;
+      pointer-events: none !important;
+      transform: scale(1.16) rotate(5deg) !important;
+      box-shadow: 0 22px 35px rgba(0,0,0,0.3) !important;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 95;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-card, #certificate-card * { visibility: visible; }
+      #certificate-card {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="park-theme-0">
+  <!-- Fullscreen Confetti & Fireworks Canvas -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Ambient Amusement Park Scenery Layer -->
+  <div id="scenery-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <!-- Rainbow Arch -->
+    <svg id="bg-rainbow" class="absolute -top-8 left-1/2 -translate-x-1/2 w-[920px] max-w-[135vw] opacity-65 transition-opacity duration-700" viewBox="0 0 600 300" fill="none">
+      <path d="M40 290 A260 260 0 0 1 560 290" stroke="#ef4444" stroke-width="18" stroke-linecap="round"/>
+      <path d="M58 290 A242 242 0 0 1 542 290" stroke="#f97316" stroke-width="18" stroke-linecap="round"/>
+      <path d="M76 290 A224 224 0 0 1 524 290" stroke="#eab308" stroke-width="18" stroke-linecap="round"/>
+      <path d="M94 290 A206 206 0 0 1 506 290" stroke="#22c55e" stroke-width="18" stroke-linecap="round"/>
+      <path d="M112 290 A188 188 0 0 1 488 290" stroke="#3b82f6" stroke-width="18" stroke-linecap="round"/>
+      <path d="M130 290 A170 170 0 0 1 470 290" stroke="#a855f7" stroke-width="18" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Twinkling Stars (Visible especially in Outer Space theme) -->
+    <div id="bg-stars" class="hidden absolute inset-0"></div>
+
+    <!-- Drifting Clouds -->
+    <svg class="animate-cloud-1 absolute top-16 left-0 w-36 h-20 opacity-85" style="animation-delay: -7s;" viewBox="0 0 160 80">
+      <path d="M35 65 H125 A25 25 0 0 0 125 18 A32 32 0 0 0 68 15 A26 26 0 0 0 35 65 Z" fill="#ffffff"/>
+    </svg>
+    <svg class="animate-cloud-2 absolute top-28 left-0 w-28 h-16 opacity-75" style="animation-delay: -21s;" viewBox="0 0 160 80">
+      <path d="M35 65 H125 A25 25 0 0 0 125 18 A32 32 0 0 0 68 15 A26 26 0 0 0 35 65 Z" fill="#ffffff"/>
+    </svg>
+
+    <!-- Distant Park Ferris Wheel & Roller Coaster Silhouette -->
+    <svg class="absolute bottom-0 right-4 w-52 h-52 opacity-25 hidden md:block" viewBox="0 0 200 200" fill="none">
+      <circle cx="100" cy="88" r="68" stroke="#1e293b" stroke-width="6"/>
+      <circle cx="100" cy="88" r="44" stroke="#1e293b" stroke-width="3"/>
+      <line x1="100" y1="20" x2="100" y2="156" stroke="#1e293b" stroke-width="3"/>
+      <line x1="32" y1="88" x2="168" y2="88" stroke="#1e293b" stroke-width="3"/>
+      <line x1="52" y1="40" x2="148" y2="136" stroke="#1e293b" stroke-width="3"/>
+      <line x1="148" y1="40" x2="52" y2="136" stroke="#1e293b" stroke-width="3"/>
+      <polygon points="100,88 64,195 136,195" stroke="#1e293b" stroke-width="6" fill="none"/>
+    </svg>
+
+    <!-- Cute Background Choo-Choo Train on Tracks -->
+    <div class="animate-bg-train absolute bottom-2 left-0 opacity-85 hidden sm:block">
+      <svg width="210" height="58" viewBox="0 0 210 58">
+        <!-- Engine -->
+        <rect x="130" y="18" width="54" height="26" rx="6" fill="#ef4444"/>
+        <rect x="160" y="8" width="22" height="16" rx="3" fill="#facc15"/>
+        <rect x="136" y="8" width="9" height="12" rx="2" fill="#1e293b"/>
+        <circle cx="143" cy="46" r="7" fill="#0f172a"/>
+        <circle cx="171" cy="46" r="7" fill="#0f172a"/>
+        <!-- Carriage 1 -->
+        <rect x="70" y="22" width="48" height="22" rx="5" fill="#3b82f6"/>
+        <line x1="118" y1="36" x2="130" y2="36" stroke="#1e293b" stroke-width="4"/>
+        <circle cx="82" cy="46" r="6" fill="#0f172a"/>
+        <circle cx="106" cy="46" r="6" fill="#0f172a"/>
+        <!-- Carriage 2 -->
+        <rect x="10" y="22" width="48" height="22" rx="5" fill="#22c55e"/>
+        <line x1="58" y1="36" x2="70" y2="36" stroke="#1e293b" stroke-width="4"/>
+        <circle cx="22" cy="46" r="6" fill="#0f172a"/>
+        <circle cx="46" cy="46" r="6" fill="#0f172a"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- TOP HUD BAR -->
+  <header class="relative z-30 w-full max-w-6xl mx-auto px-3 pt-3 pb-1">
+    <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border-4 border-amber-300 px-3 py-2 sm:px-5 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Zone Pill -->
+      <div class="flex items-center gap-2">
+        <span class="text-2xl sm:text-3xl">🎡</span>
+        <div>
+          <div class="text-base sm:text-xl font-bold text-slate-800 leading-tight">Math Adventure Land</div>
+          <div id="park-zone-label" class="text-xs font-bold text-amber-600 uppercase tracking-wider">Balloon & Rainbow Meadow</div>
+        </div>
+      </div>
+
+      <!-- Progress Bar & Golden Stars Counter -->
+      <div class="flex-1 min-w-[180px] max-w-md mx-1">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-700 mb-1 px-1">
+          <span class="flex items-center gap-1">
+            <span class="text-base sm:text-lg">⭐</span>
+            <span id="star-count-label">0 / 36 Stars</span>
+          </span>
+          <span id="next-surprise-label" class="text-purple-600">🎁 Surprise at 6!</span>
+        </div>
+        <div class="w-full h-5 sm:h-6 bg-slate-200 rounded-full p-1 shadow-inner border-2 border-amber-200 relative overflow-hidden">
+          <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-rose-400 via-amber-400 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Audio & Read Aloud Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button onclick="repeatInstruction()" class="kid-btn bg-gradient-to-b from-amber-400 to-orange-500 text-white font-bold px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl border-2 border-yellow-200 flex items-center gap-1.5 cursor-pointer" title="Read Question Aloud">
+          <span class="text-xl">🔊</span>
+          <span class="hidden sm:inline text-sm sm:text-base">Read Aloud</span>
+        </button>
+
+        <select id="voice-select" onchange="onManualVoiceChange(this.value)" aria-label="Choose Female Voice" class="max-w-[140px] sm:max-w-[180px] bg-amber-50 hover:bg-amber-100 text-slate-800 font-semibold text-xs sm:text-sm rounded-2xl border-2 border-amber-300 px-2.5 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400" title="Choose Friendly Female Voice">
+          <option value="auto">👩 Auto Female Voice</option>
+        </select>
+
+        <button id="btn-sfx" onclick="toggleSfx()" class="kid-btn bg-gradient-to-b from-emerald-400 to-green-600 text-white font-bold p-2.5 sm:px-3 sm:py-2.5 rounded-2xl border-2 border-emerald-200 text-base sm:text-lg cursor-pointer" title="Toggle Sound Effects">
+          🔔
+        </button>
+
+        <button id="btn-music" onclick="toggleMusic()" class="kid-btn bg-gradient-to-b from-purple-400 to-indigo-600 text-white font-bold p-2.5 sm:px-3 sm:py-2.5 rounded-2xl border-2 border-purple-200 text-base sm:text-lg cursor-pointer" title="Toggle Background Music">
+          🎵
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN INTERACTIVE CONTENT -->
+  <main class="relative z-20 w-full max-w-6xl mx-auto px-3 py-3 flex flex-col items-center justify-center min-h-[calc(100vh-92px)]">
+
+    <!-- START / WELCOME SCREEN -->
+    <section id="screen-start" class="w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-[2.5rem] border-8 border-amber-400 shadow-2xl p-6 sm:p-10 text-center animate-pop-in">
+      <div class="inline-flex items-center gap-2 bg-purple-100 text-purple-800 font-bold px-4 py-1.5 rounded-full text-sm sm:text-base mb-3 border-2 border-purple-300">
+        <span>🎢</span>
+        <span>KG2 Mixed Adventure (Ages 5–6)</span>
+        <span>🎪</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-600 drop-shadow-sm mb-3">
+        Math Adventure Land
+      </h1>
+
+      <p class="text-slate-600 text-lg sm:text-2xl font-medium max-w-xl mx-auto mb-6">
+        Spell, catch, and match all 6 math words in a surprise-filled amusement park adventure!
+      </p>
+
+      <!-- 6 Target Word Badges -->
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 max-w-2xl mx-auto mb-7">
+        <div class="bg-orange-100 border-3 border-orange-300 rounded-2xl p-2.5 flex flex-col items-center">
+          <span class="text-2xl sm:text-3xl">🍎</span>
+          <span class="font-bold text-orange-800 text-base sm:text-lg">Six</span>
+        </div>
+        <div class="bg-pink-100 border-3 border-pink-300 rounded-2xl p-2.5 flex flex-col items-center">
+          <span class="text-2xl sm:text-3xl">🎈</span>
+          <span class="font-bold text-pink-800 text-base sm:text-lg">Seven</span>
+        </div>
+        <div class="bg-yellow-100 border-3 border-yellow-400 rounded-2xl p-2.5 flex flex-col items-center">
+          <span class="text-2xl sm:text-3xl">🍌</span>
+          <span class="font-bold text-yellow-800 text-base sm:text-lg">Yellow</span>
+        </div>
+        <div class="bg-emerald-100 border-3 border-emerald-400 rounded-2xl p-2.5 flex flex-col items-center">
+          <span class="text-2xl sm:text-3xl">🐸</span>
+          <span class="font-bold text-emerald-800 text-base sm:text-lg">Green</span>
+        </div>
+        <div class="bg-sky-100 border-3 border-sky-400 rounded-2xl p-2.5 flex flex-col items-center">
+          <span class="text-2xl sm:text-3xl">🟦</span>
+          <span class="font-bold text-sky-800 text-base sm:text-lg">Square</span>
+        </div>
+        <div class="bg-indigo-100 border-3 border-indigo-400 rounded-2xl p-2.5 flex flex-col items-center">
+          <span class="text-2xl sm:text-3xl">⭐</span>
+          <span class="font-bold text-indigo-800 text-base sm:text-lg">Star</span>
+        </div>
+      </div>
+
+      <button onclick="startNewGame()" class="kid-btn bg-gradient-to-b from-emerald-400 via-green-500 to-green-600 text-white text-2xl sm:text-4xl font-bold px-10 py-5 rounded-full border-4 border-yellow-300 cursor-pointer inline-flex items-center gap-3">
+        <span>🚀</span>
+        <span>Start Playing!</span>
+      </button>
+    </section>
+
+    <!-- ACTIVE QUESTION PLAYGROUND -->
+    <section id="screen-play" class="hidden w-full max-w-5xl animate-pop-in">
+      <div class="bg-white/95 backdrop-blur-md rounded-[2.3rem] border-4 border-amber-300 shadow-2xl p-4 sm:p-6 relative overflow-hidden">
+
+        <!-- Top Companion & Question Counter Row -->
+        <div class="flex items-center justify-between gap-3 pb-3 mb-3 border-b-2 border-slate-100">
+          <div class="flex items-center gap-3">
+            <!-- Animated Park Guide Mascot -->
+            <div id="mascot-avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-b from-amber-100 to-yellow-200 border-3 border-amber-400 p-1.5 flex items-center justify-center animate-mascot-idle shrink-0 shadow">
+              <!-- Friendly Monster Guide SVG injected by JS -->
+            </div>
+            <div>
+              <div class="inline-flex items-center gap-1.5 bg-sky-100 text-sky-800 font-bold px-3 py-0.5 rounded-full text-xs sm:text-sm">
+                <span id="activity-badge-icon">✏️</span>
+                <span id="activity-badge-text">Missing Letter Challenge</span>
+              </div>
+              <h2 id="question-number-heading" class="text-xl sm:text-2xl font-bold text-slate-800 mt-0.5">
+                Adventure Challenge 1 of 36
+              </h2>
+            </div>
+          </div>
+
+          <!-- Accessibility Pause Movement Toggle (Shown during Catch-the-Word) -->
+          <button id="btn-toggle-motion" onclick="toggleCatchMotion()" class="hidden kid-btn bg-gradient-to-b from-amber-300 to-amber-500 text-slate-900 font-bold px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl border-2 border-yellow-100 text-sm sm:text-base cursor-pointer flex items-center gap-1.5 shrink-0">
+            <span id="motion-icon">⏸️</span>
+            <span id="motion-text">Pause Movement</span>
+          </button>
+        </div>
+
+        <!-- Spoken Instruction Bar -->
+        <div class="bg-gradient-to-r from-indigo-50 via-sky-50 to-emerald-50 border-3 border-sky-200 rounded-2xl px-4 py-3 mb-4 flex items-center justify-between gap-3">
+          <p id="instruction-text" class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-800 text-center flex-1">
+            Find the missing letter!
+          </p>
+          <button onclick="repeatInstruction()" class="kid-btn bg-sky-500 text-white w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 cursor-pointer" title="Listen Again">
+            🗣️
+          </button>
+        </div>
+
+        <!-- Interactive Stage -->
+        <div id="activity-stage" class="min-h-[320px] sm:min-h-[360px] flex flex-col items-center justify-center relative">
+          <!-- Rendered dynamically per question -->
+        </div>
+
+        <!-- Encouraging Feedback Pill -->
+        <div class="mt-3 min-h-[52px] flex items-center justify-center">
+          <div id="feedback-pill" class="hidden px-6 py-2.5 rounded-full font-bold text-lg sm:text-2xl shadow-md transition-all"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRAND FINALE CELEBRATION SCREEN (AFTER 36 QUESTIONS) -->
+    <section id="screen-finale" class="hidden w-full max-w-4xl animate-pop-in">
+      <div class="bg-white/95 backdrop-blur-md rounded-[2.5rem] border-8 border-amber-400 shadow-2xl p-5 sm:p-8 text-center relative overflow-hidden">
+
+        <!-- Dancing Cartoon Characters Row -->
+        <div id="finale-characters-row" class="flex items-center justify-center gap-3 sm:gap-6 mb-3">
+          <!-- Monkey, Dino, Friendly Monster, Space Star -->
+        </div>
+
+        <!-- Giant Golden Trophy -->
+        <div class="text-7xl sm:text-8xl my-1 animate-bounce drop-shadow">🏆</div>
+
+        <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-600 leading-tight mb-2">
+          CONGRATULATIONS!<br/>YOU ARE A MATH SUPERSTAR!
+        </h1>
+
+        <p class="text-slate-600 text-base sm:text-xl font-medium max-w-2xl mx-auto mb-3">
+          Wow! You did it! You completed all 36 challenges in Math Adventure Land!
+        </p>
+
+        <!-- All 36 Earned Golden Stars -->
+        <div id="finale-36-stars" class="flex flex-wrap justify-center gap-1 max-w-xl mx-auto my-3 text-xl sm:text-2xl"></div>
+
+        <!-- Personalized Printable Certificate -->
+        <div id="certificate-card" class="my-5 mx-auto max-w-2xl bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 border-8 border-double border-amber-500 rounded-3xl p-5 sm:p-7 shadow-xl">
+          <div class="flex items-center justify-between text-2xl sm:text-3xl mb-1">
+            <span>🌟</span>
+            <span class="text-xs sm:text-sm font-bold uppercase tracking-widest text-amber-800 bg-amber-200/80 px-3 py-1 rounded-full">Official Math Adventure Land Certificate</span>
+            <span>🌟</span>
+          </div>
+
+          <h3 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-1">Certificate of Achievement</h3>
+          <p class="text-slate-600 text-base sm:text-lg mb-2">This proud award is presented to</p>
+
+          <div class="max-w-md mx-auto mb-3">
+            <input
+              id="certificate-name-input"
+              type="text"
+              maxlength="28"
+              placeholder="Enter Child's Name Here"
+              class="w-full text-center text-2xl sm:text-3xl font-bold text-indigo-700 bg-white border-b-4 border-amber-500 rounded-xl px-4 py-2 focus:outline-none focus:ring-4 focus:ring-amber-300 placeholder:text-slate-400"
+            />
+          </div>
+
+          <p class="text-slate-700 text-base sm:text-lg font-medium mb-3">
+            for mastering <span class="font-bold text-rose-600">Six, Seven, Yellow, Green, Square,</span> and <span class="font-bold text-indigo-600">Star</span>!
+          </p>
+
+          <div class="flex flex-wrap items-center justify-around gap-2 pt-2 border-t-2 border-amber-200 text-sm sm:text-base font-bold text-amber-900">
+            <span>⭐ 36 / 36 Golden Stars</span>
+            <span>🎖️ 5 Park Surprises Unlocked</span>
+            <button onclick="window.print()" class="text-sky-700 underline hover:text-sky-900 cursor-pointer print:hidden">
+              🖨️ Print Certificate
+            </button>
+          </div>
+        </div>
+
+        <!-- Play Again Button (Freshly Reshuffled Game) -->
+        <div class="mt-5">
+          <button onclick="startNewGame()" class="kid-btn bg-gradient-to-b from-emerald-400 via-green-500 to-green-600 text-white text-2xl sm:text-3xl font-bold px-10 py-4 rounded-full border-4 border-yellow-300 cursor-pointer inline-flex items-center gap-3">
+            <span>🔄</span>
+            <span>Play Again (New Shuffle!)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SURPRISE MILESTONE MODAL (AFTER QUESTIONS 6, 12, 18, 24, 30) -->
+  <div id="milestone-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2.5rem] border-8 border-amber-400 max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl animate-pop-in">
+      <div id="milestone-badge" class="inline-block bg-purple-100 text-purple-800 font-bold px-4 py-1 rounded-full text-sm sm:text-base border-2 border-purple-300 mb-3">
+        🎁 Surprise Reward Unlocked!
+      </div>
+
+      <div id="milestone-visual" class="w-44 h-44 mx-auto my-2 flex items-center justify-center">
+        <!-- Custom Animated Surprise Character SVG -->
+      </div>
+
+      <h2 id="milestone-title" class="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">
+        Dancing Monkey Party!
+      </h2>
+      <p id="milestone-desc" class="text-slate-600 text-lg sm:text-xl mb-6">
+        You completed 6 questions! Keep going, superstar!
+      </p>
+
+      <button onclick="closeMilestoneModal()" class="kid-btn bg-gradient-to-b from-emerald-400 to-green-600 text-white text-2xl font-bold px-8 py-4 rounded-full border-4 border-emerald-200 cursor-pointer inline-flex items-center gap-2">
+        <span>Continue Adventure!</span>
+        <span>➡️</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /*************************
+     * 1. CUSTOM SVG CHARACTERS & ILLUSTRATIONS
+     *************************/
+    const CHARACTER_SVGS = {
+      monsterGuide: `
+        <!-- Friendly Purple-Blue Park Guide Monster -->
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M24 26 L16 10 L34 20 Z" fill="#facc15"/>
+          <path d="M76 26 L84 10 L66 20 Z" fill="#facc15"/>
+          <rect x="20" y="20" width="60" height="64" rx="28" fill="#8b5cf6"/>
+          <ellipse cx="50" cy="64" rx="20" ry="14" fill="#c4b5fd"/>
+          <circle cx="50" cy="40" r="14" fill="#ffffff"/>
+          <circle cx="50" cy="40" r="7" fill="#1e1b4b"/>
+          <circle cx="52" cy="38" r="2.5" fill="#ffffff"/>
+          <path d="M35 60 Q50 73 65 60" stroke="#1e1b4b" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <polygon points="41,62 45,68 49,63" fill="#ffffff"/>
+          <polygon points="51,63 55,68 59,62" fill="#ffffff"/>
+        </svg>`,
+      dancingMonkey: `
+        <svg viewBox="0 0 120 120" class="w-full h-full animate-mascot-dance">
+          <circle cx="24" cy="54" r="16" fill="#92400e"/>
+          <circle cx="24" cy="54" r="10" fill="#fde68a"/>
+          <circle cx="96" cy="54" r="16" fill="#92400e"/>
+          <circle cx="96" cy="54" r="10" fill="#fde68a"/>
+          <circle cx="60" cy="56" r="34" fill="#92400e"/>
+          <ellipse cx="60" cy="64" rx="25" ry="20" fill="#fde68a"/>
+          <circle cx="48" cy="48" r="5" fill="#1e293b"/>
+          <circle cx="72" cy="48" r="5" fill="#1e293b"/>
+          <path d="M46 66 Q60 79 74 66" stroke="#78350f" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <text x="8" y="26" font-size="22">🍌</text>
+          <text x="90" y="26" font-size="22">🎶</text>
+        </svg>`,
+      treasureBox: `
+        <svg viewBox="0 0 120 120" class="w-full h-full animate-mascot-dance">
+          <polygon points="24,48 96,48 88,24 32,24" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+          <rect x="22" y="54" width="76" height="44" rx="8" fill="#b45309" stroke="#78350f" stroke-width="3"/>
+          <rect x="22" y="68" width="76" height="10" fill="#facc15"/>
+          <rect x="52" y="62" width="16" height="22" rx="4" fill="#fde047" stroke="#92400e" stroke-width="2"/>
+          <text x="26" y="45" font-size="22">💎</text>
+          <text x="52" y="42" font-size="24">⭐</text>
+          <text x="76" y="46" font-size="22">👑</text>
+        </svg>`,
+      funnyDino: `
+        <svg viewBox="0 0 120 120" class="w-full h-full animate-mascot-dance">
+          <polygon points="44,18 52,8 58,20" fill="#f97316"/>
+          <polygon points="62,20 70,10 76,22" fill="#f97316"/>
+          <path d="M32 88 Q28 32 62 24 Q88 22 92 46 Q92 60 74 62 L76 92 L32 92 Z" fill="#22c55e"/>
+          <circle cx="72" cy="38" r="5" fill="#ffffff"/>
+          <circle cx="73" cy="38" r="2.5" fill="#0f172a"/>
+          <path d="M68 50 Q80 56 88 48" stroke="#14532d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <text x="12" y="34" font-size="22">🎵</text>
+          <text x="92" y="28" font-size="22">🦖</text>
+        </svg>`,
+      rainbowCelebration: `
+        <svg viewBox="0 0 120 120" class="w-full h-full animate-mascot-idle">
+          <path d="M14 86 A46 46 0 0 1 106 86" stroke="#ef4444" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M22 86 A38 38 0 0 1 98 86" stroke="#f97316" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M30 86 A30 30 0 0 1 90 86" stroke="#facc15" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M38 86 A22 22 0 0 1 82 86" stroke="#22c55e" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M46 86 A14 14 0 0 1 74 86" stroke="#3b82f6" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <circle cx="20" cy="88" r="14" fill="#ffffff"/>
+          <circle cx="100" cy="88" r="14" fill="#ffffff"/>
+          <text x="48" y="34" font-size="24">✨</text>
+        </svg>`,
+      rocketLaunch: `
+        <svg viewBox="0 0 120 120" class="w-full h-full animate-rocket">
+          <polygon points="48,86 60,112 72,86" fill="#f97316"/>
+          <polygon points="53,86 60,104 67,86" fill="#facc15"/>
+          <path d="M60 12 C82 34 84 64 78 86 L42 86 C36 64 38 34 60 12 Z" fill="#f43f5e"/>
+          <circle cx="60" cy="48" r="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+          <polygon points="42,68 24,88 42,84" fill="#3b82f6"/>
+          <polygon points="78,68 96,88 78,84" fill="#3b82f6"/>
+        </svg>`
+    };
+
+    const PARK_ZONES = [
+      { name: 'Balloon & Rainbow Meadow', theme: 'park-theme-0' },
+      { name: 'Candy Land & Ice Cream Hills', theme: 'park-theme-1' },
+      { name: 'Magical Butterfly Garden', theme: 'park-theme-2' },
+      { name: 'Roller Coaster & Train Valley', theme: 'park-theme-3' },
+      { name: 'Friendly Monster Fairground', theme: 'park-theme-4' },
+      { name: 'Outer Space Star Adventure', theme: 'park-theme-5' }
+    ];
+
+    /*************************
+     * 2. EXACT 36-QUESTION MIXED CURRICULUM BANK
+     *    - 6 words × 6 questions = 36 questions
+     *    - 12 Missing-Letter, 12 Catch-the-Word, 12 Choose-the-Correct-Answer
+     *************************/
+    const QUESTION_BANK = [
+      // === SIX (6 Questions: 2 Missing, 2 Catch, 2 Choose) ===
+      {
+        id: 1, word: 'Six', type: 'missing',
+        instruction: 'Find the missing letter to spell Six!',
+        letters: ['S', '_', 'x'], answer: 'i', options: ['i', 'e', 'a'],
+        visualTheme: 'train'
+      },
+      {
+        id: 2, word: 'Six', type: 'missing',
+        instruction: 'Find the first letter to spell Six!',
+        letters: ['_', 'i', 'x'], answer: 'S', options: ['T', 'M', 'S'],
+        visualTheme: 'balloons'
+      },
+      {
+        id: 3, word: 'Six', type: 'catch',
+        instruction: 'Catch the word Six!',
+        target: 'Six', items: ['Seven', 'Six', 'Five', 'Star'],
+        carrier: 'butterfly'
+      },
+      {
+        id: 4, word: 'Six', type: 'catch',
+        instruction: 'Tap the bubble with the word Six!',
+        target: 'Six', items: ['Square', 'Nine', 'Six', 'Green'],
+        carrier: 'bubble'
+      },
+      {
+        id: 5, word: 'Six', type: 'choose',
+        instruction: 'Count the apples! How many apples are there?',
+        visual: 'six_apples', answer: 'Six', options: ['Five', 'Seven', 'Six']
+      },
+      {
+        id: 6, word: 'Six', type: 'choose',
+        instruction: 'Look at the number 6. Which word says 6?',
+        visual: 'number_6', answer: 'Six', options: ['Seven', 'Six', 'Four']
+      },
+
+      // === SEVEN (6 Questions: 2 Missing, 2 Catch, 2 Choose) ===
+      {
+        id: 7, word: 'Seven', type: 'missing',
+        instruction: 'Find the last letter to spell Seven!',
+        letters: ['S', 'e', 'v', 'e', '_'], answer: 'n', options: ['m', 'n', 't'],
+        visualTheme: 'icecream'
+      },
+      {
+        id: 8, word: 'Seven', type: 'missing',
+        instruction: 'Find the missing letter to spell Seven!',
+        letters: ['S', '_', 'v', 'e', 'n'], answer: 'e', options: ['e', 'a', 'i'],
+        visualTheme: 'treasure'
+      },
+      {
+        id: 9, word: 'Seven', type: 'catch',
+        instruction: 'Catch the train carrying the word Seven!',
+        target: 'Seven', items: ['Six', 'Star', 'Seven', 'Green'],
+        carrier: 'train'
+      },
+      {
+        id: 10, word: 'Seven', type: 'catch',
+        instruction: 'Catch the fish with the word Seven!',
+        target: 'Seven', items: ['Yellow', 'Seven', 'Five', 'Square'],
+        carrier: 'fish'
+      },
+      {
+        id: 11, word: 'Seven', type: 'choose',
+        instruction: 'Count the balloons! How many balloons do you see?',
+        visual: 'seven_balloons', answer: 'Seven', options: ['Six', 'Seven', 'Eight']
+      },
+      {
+        id: 12, word: 'Seven', type: 'choose',
+        instruction: 'Look at the number 7. Which word says 7?',
+        visual: 'number_7', answer: 'Seven', options: ['Seven', 'Five', 'Six']
+      },
+
+      // === YELLOW (6 Questions: 2 Missing, 2 Catch, 2 Choose) ===
+      {
+        id: 13, word: 'Yellow', type: 'missing',
+        instruction: 'Find the last letter to spell Yellow!',
+        letters: ['Y', 'e', 'l', 'l', 'o', '_'], answer: 'w', options: ['w', 'n', 'm'],
+        visualTheme: 'animals'
+      },
+      {
+        id: 14, word: 'Yellow', type: 'missing',
+        instruction: 'Find the missing letter to spell Yellow!',
+        letters: ['Y', '_', 'l', 'l', 'o', 'w'], answer: 'e', options: ['a', 'e', 'i'],
+        visualTheme: 'balloons'
+      },
+      {
+        id: 15, word: 'Yellow', type: 'catch',
+        instruction: 'Catch the frog jumping with the word Yellow!',
+        target: 'Yellow', items: ['Green', 'Blue', 'Yellow', 'Red'],
+        carrier: 'frog'
+      },
+      {
+        id: 16, word: 'Yellow', type: 'catch',
+        instruction: 'Catch the balloon with the word Yellow!',
+        target: 'Yellow', items: ['Seven', 'Green', 'Star', 'Yellow'],
+        carrier: 'balloon'
+      },
+      {
+        id: 17, word: 'Yellow', type: 'choose',
+        instruction: 'What color is this yummy banana?',
+        visual: 'yellow_banana', answer: 'Yellow', options: ['Red', 'Yellow', 'Green']
+      },
+      {
+        id: 18, word: 'Yellow', type: 'choose',
+        instruction: 'What color is this bright circle?',
+        visual: 'yellow_circle', answer: 'Yellow', options: ['Blue', 'Green', 'Yellow']
+      },
+
+      // === GREEN (6 Questions: 2 Missing, 2 Catch, 2 Choose) ===
+      {
+        id: 19, word: 'Green', type: 'missing',
+        instruction: 'Find the missing letter to spell Green!',
+        letters: ['G', '_', 'e', 'e', 'n'], answer: 'r', options: ['l', 'r', 't'],
+        visualTheme: 'train'
+      },
+      {
+        id: 20, word: 'Green', type: 'missing',
+        instruction: 'Find the last letter to spell Green!',
+        letters: ['G', 'r', 'e', 'e', '_'], answer: 'n', options: ['m', 'd', 'n'],
+        visualTheme: 'treasure'
+      },
+      {
+        id: 21, word: 'Green', type: 'catch',
+        instruction: 'Catch the butterfly with the word Green!',
+        target: 'Green', items: ['Yellow', 'Green', 'Star', 'Six'],
+        carrier: 'butterfly'
+      },
+      {
+        id: 22, word: 'Green', type: 'catch',
+        instruction: 'Catch the bubble with the word Green!',
+        target: 'Green', items: ['Blue', 'Star', 'Green', 'Yellow'],
+        carrier: 'bubble'
+      },
+      {
+        id: 23, word: 'Green', type: 'choose',
+        instruction: 'What color is this cute frog?',
+        visual: 'green_frog', answer: 'Green', options: ['Green', 'Yellow', 'Red']
+      },
+      {
+        id: 24, word: 'Green', type: 'choose',
+        instruction: 'What color is this circle?',
+        visual: 'green_circle', answer: 'Green', options: ['Yellow', 'Green', 'Blue']
+      },
+
+      // === SQUARE (6 Questions: 2 Missing, 2 Catch, 2 Choose) ===
+      {
+        id: 25, word: 'Square', type: 'missing',
+        instruction: 'Find the missing letter to spell Square!',
+        letters: ['S', '_', 'u', 'a', 'r', 'e'], answer: 'q', options: ['p', 'q', 'b'],
+        visualTheme: 'icecream'
+      },
+      {
+        id: 26, word: 'Square', type: 'missing',
+        instruction: 'Find the last letter to spell Square!',
+        letters: ['S', 'q', 'u', 'a', 'r', '_'], answer: 'e', options: ['e', 'a', 'i'],
+        visualTheme: 'animals'
+      },
+      {
+        id: 27, word: 'Square', type: 'catch',
+        instruction: 'Catch the train with the word Square!',
+        target: 'Square', items: ['Star', 'Square', 'Circle', 'Triangle'],
+        carrier: 'train'
+      },
+      {
+        id: 28, word: 'Square', type: 'catch',
+        instruction: 'Catch the fish swimming with the word Square!',
+        target: 'Square', items: ['Seven', 'Green', 'Square', 'Star'],
+        carrier: 'fish'
+      },
+      {
+        id: 29, word: 'Square', type: 'choose',
+        instruction: 'What shape is this colorful block?',
+        visual: 'square_shape', answer: 'Square', options: ['Star', 'Square', 'Circle']
+      },
+      {
+        id: 30, word: 'Square', type: 'choose',
+        instruction: 'What shape is the glowing window on the house?',
+        visual: 'square_window', answer: 'Square', options: ['Square', 'Star', 'Triangle']
+      },
+
+      // === STAR (6 Questions: 2 Missing, 2 Catch, 2 Choose) ===
+      {
+        id: 31, word: 'Star', type: 'missing',
+        instruction: 'Find the missing letter to spell Star!',
+        letters: ['S', '_', 'a', 'r'], answer: 't', options: ['p', 't', 'm'],
+        visualTheme: 'balloons'
+      },
+      {
+        id: 32, word: 'Star', type: 'missing',
+        instruction: 'Find the last letter to spell Star!',
+        letters: ['S', 't', 'a', '_'], answer: 'r', options: ['n', 'r', 'l'],
+        visualTheme: 'treasure'
+      },
+      {
+        id: 33, word: 'Star', type: 'catch',
+        instruction: 'Catch the space rocket with the word Star!',
+        target: 'Star', items: ['Square', 'Star', 'Six', 'Green'],
+        carrier: 'rocket'
+      },
+      {
+        id: 34, word: 'Star', type: 'catch',
+        instruction: 'Catch the balloon with the word Star!',
+        target: 'Star', items: ['Star', 'Square', 'Green', 'Seven'],
+        carrier: 'balloon'
+      },
+      {
+        id: 35, word: 'Star', type: 'choose',
+        instruction: 'What shape is shining bright?',
+        visual: 'star_shape', answer: 'Star', options: ['Square', 'Circle', 'Star']
+      },
+      {
+        id: 36, word: 'Star', type: 'choose',
+        instruction: 'Find the star shape!',
+        visual: 'three_shapes_pick_star', answer: 'Star', options: ['Circle', 'Square', 'Star']
+      }
+    ];
+
+    const ENCOURAGING_PHRASES = [
+      "Wow! Amazing!",
+      "Super duper!",
+      "You are a superstar!",
+      "Fantastic job!",
+      "Wonderful!",
+      "Keep going, little champion!",
+      "You are doing great!"
+    ];
+
+    const RETRY_PHRASES = [
+      "Oops! Try again!",
+      "Almost there!",
+      "You can do it!"
+    ];
+
+    /*************************
+     * 3. CONSTRAINT-BASED SHUFFLE (NO CONSECUTIVE SAME TARGET WORD)
+     *************************/
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateNonConsecutiveDeck(questions) {
+      // Attempt randomized backtracking / greedy-shuffle up to 80 tries
+      for (let attempt = 0; attempt < 80; attempt++) {
+        const pool = shuffleArray(questions);
+        const result = [];
+        let valid = true;
+
+        while (pool.length > 0) {
+          const lastWord = result.length > 0 ? result[result.length - 1].word : null;
+          // Prefer candidates whose word differs from lastWord, breaking ties toward words with more remaining items
+          const candidates = pool
+            .map((q, idx) => ({ q, idx }))
+            .filter(item => item.q.word !== lastWord);
+
+          if (candidates.length === 0) {
+            valid = false;
+            break;
+          }
+
+          // Count remaining frequency of each word to prevent getting stuck at the end
+          const freq = {};
+          pool.forEach(item => { freq[item.word] = (freq[item.word] || 0) + 1; });
+          candidates.sort((a, b) => freq[b.q.word] - freq[a.q.word]);
+
+          // Pick randomly among top-frequency valid candidates
+          const maxFreq = freq[candidates[0].q.word];
+          const topCandidates = candidates.filter(c => freq[c.q.word] === maxFreq);
+          const chosen = topCandidates[Math.floor(Math.random() * topCandidates.length)];
+
+          result.push(chosen.q);
+          pool.splice(chosen.idx, 1);
+        }
+
+        if (valid && result.length === questions.length) {
+          return result;
+        }
+      }
+      return shuffleArray(questions);
+    }
+
+    /*************************
+     * 4. GAME STATE
+     *************************/
+    const state = {
+      deck: [],
+      currentIndex: 0,
+      completedCount: 0,
+      wrongAttempts: 0,
+      isTransitioning: false,
+      motionPaused: false,
+      sfxOn: true,
+      musicOn: true,
+      musicTimer: null,
+      musicStep: 0,
+      lastSpoken: 'Welcome to Math Adventure Land!',
+      selectedVoiceUri: 'auto',
+      availableVoices: [],
+      resolvedFemaleVoice: null,
+      voicesReady: false
+    };
+
+    /*************************
+     * 5. WEB AUDIO API SOUND EFFECTS & MUSIC + SPEECH SYNTHESIS
+     *************************/
+    let audioCtx = null;
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration = 0.25, type = 'sine', vol = 0.18, delay = 0) {
+      if (!state.sfxOn) return;
+      unlockAudio();
+      if (!audioCtx) return;
+
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + duration + 0.03);
+    }
+
+    function playPop() {
+      if (!state.sfxOn) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, t);
+      osc.frequency.exponentialRampToValueAtTime(760, t + 0.11);
+      gain.gain.setValueAtTime(0.2, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.14);
+    }
+
+    function playGentleWrongSound() {
+      if (!state.sfxOn) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(230, t);
+      osc.frequency.exponentialRampToValueAtTime(150, t + 0.15);
+      osc.frequency.exponentialRampToValueAtTime(200, t + 0.28);
+      gain.gain.setValueAtTime(0.18, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.32);
+    }
+
+    function playClappingAndSparkle() {
+      if (!state.sfxOn) return;
+      unlockAudio();
+      if (!audioCtx) return;
+
+      // Happy Sparkle Arpeggio
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        playTone(f, 0.3, 'triangle', 0.2, i * 0.08);
+      });
+
+      // Synthesized Applause Claps
+      const bufLen = audioCtx.sampleRate * 1.0;
+      const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+
+      [0.04, 0.15, 0.26, 0.37, 0.48, 0.6, 0.73, 0.86].forEach(offset => {
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1400;
+        filter.Q.value = 1.2;
+
+        const gain = audioCtx.createGain();
+        const start = audioCtx.currentTime + offset;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.24, start + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.09);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(start);
+        src.stop(start + 0.1);
+      });
+    }
+
+    function playMilestoneFanfare() {
+      playClappingAndSparkle();
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+        playTone(f, 0.35, 'triangle', 0.22, 0.15 + i * 0.11);
+      });
+    }
+
+    function playVictoryFanfare() {
+      playClappingAndSparkle();
+      const notes = [
+        { f: 523.25, d: 0.2, t: 0.1 },
+        { f: 523.25, d: 0.2, t: 0.32 },
+        { f: 659.25, d: 0.25, t: 0.54 },
+        { f: 783.99, d: 0.35, t: 0.82 },
+        { f: 659.25, d: 0.22, t: 1.2 },
+        { f: 783.99, d: 0.3, t: 1.45 },
+        { f: 1046.5, d: 0.75, t: 1.8 }
+      ];
+      notes.forEach(n => playTone(n.f, n.d, 'triangle', 0.24, n.t));
+    }
+
+    const CAROUSEL_NOTES = [
+      261.63, 329.63, 392.00, 523.25,
+      392.00, 329.63, 293.66, 349.23,
+      440.00, 349.23, 329.63, 392.00,
+      493.88, 392.00, 329.63, 293.66
+    ];
+
+    function startBackgroundMusic() {
+      if (state.musicTimer) clearInterval(state.musicTimer);
+      state.musicTimer = setInterval(() => {
+        if (!state.musicOn || !audioCtx || audioCtx.state !== 'running') return;
+        const freq = CAROUSEL_NOTES[state.musicStep % CAROUSEL_NOTES.length];
+        state.musicStep++;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.042, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.38);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }, 450);
+    }
+
+    function toggleSfx() {
+      unlockAudio();
+      state.sfxOn = !state.sfxOn;
+      const btn = document.getElementById('btn-sfx');
+      btn.textContent = state.sfxOn ? '🔔' : '🔕';
+      btn.classList.toggle('opacity-60', !state.sfxOn);
+      if (state.sfxOn) playPop();
+    }
+
+    function toggleMusic() {
+      unlockAudio();
+      state.musicOn = !state.musicOn;
+      const btn = document.getElementById('btn-music');
+      btn.textContent = state.musicOn ? '🎵' : '🔇';
+      btn.classList.toggle('opacity-60', !state.musicOn);
+    }
+
+    function speak(text, interrupt = true) {
+      speakText(text, interrupt);
+    }
+
+    // Score and cache available speech synthesis voices to prioritize natural human female English voices
+    const PREFERRED_FEMALE_VOICE_PATTERNS = [
+      { pattern: /aria/i, score: 120 },
+      { pattern: /jenny/i, score: 118 },
+      { pattern: /sonia/i, score: 116 },
+      { pattern: /samantha/i, score: 115 },
+      { pattern: /ava|allison|zoe|chloe|nora|serena|claire|libby|maisie|olivia|emma|charlotte|amelia|mia|ruby|isla/i, score: 110 },
+      { pattern: /victoria|karen|moira|tessa|fiona|zira|susan|hazel|catherine|helen|linda|kathy|veena|lekha/i, score: 105 },
+      { pattern: /google uk english female/i, score: 108 },
+      { pattern: /google us english/i, score: 100 },
+      { pattern: /natural|neural|online.*female|enhanced|premium/i, score: 45 },
+      { pattern: /female|woman|girl/i, score: 50 }
+    ];
+
+    const DISFAVORED_VOICE_PATTERNS = [
+      /daniel|arthur|oliver|george|james|thomas|david|mark|ryan|guy|christopher|eric|roger|steffan|aaron|fred|alex|bruce|ralph|jorge|diego/i,
+      /\bmale\b|\bman\b|\bboy\b/i,
+      /espeak|festival|mbrola|whisper|bad news|good news|zarvox|trinoids|bells|boing|pipe organ|cellos/i
+    ];
+
+    function scoreFemaleEnglishVoice(voice) {
+      if (!voice) return -999;
+      const lang = (voice.lang || '').toLowerCase();
+      const name = voice.name || '';
+      let score = 0;
+
+      if (lang.startsWith('en-us') || lang.startsWith('en-gb') || lang.startsWith('en-au') || lang.startsWith('en-ca') || lang.startsWith('en-nz') || lang.startsWith('en-ie')) {
+        score += 35;
+      } else if (lang.startsWith('en')) {
+        score += 25;
+      } else {
+        score -= 80;
+      }
+
+      for (const item of PREFERRED_FEMALE_VOICE_PATTERNS) {
+        if (item.pattern.test(name)) {
+          score += item.score;
+        }
+      }
+
+      if (voice.localService) {
+        score += 12;
+      }
+
+      for (const badPattern of DISFAVORED_VOICE_PATTERNS) {
+        if (badPattern.test(name)) {
+          score -= 140;
+        }
+      }
+
+      return score;
+    }
+
+    function refreshFemaleVoiceList() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        const rawVoices = window.speechSynthesis.getVoices() || [];
+        if (rawVoices.length === 0) return;
+
+        state.voicesReady = true;
+        const englishVoices = rawVoices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+        const pool = englishVoices.length > 0 ? englishVoices : rawVoices;
+
+        const ranked = [...pool].sort((a, b) => scoreFemaleEnglishVoice(b) - scoreFemaleEnglishVoice(a));
+        state.availableVoices = ranked;
+
+        // Pick best matching female voice by default
+        const bestFemale = ranked.find(v => scoreFemaleEnglishVoice(v) > 20) || ranked[0] || null;
+        state.resolvedFemaleVoice = bestFemale;
+
+        // Populate friendly dropdown if present
+        const selectEl = document.getElementById('voice-select');
+        if (selectEl) {
+          const prevVal = state.selectedVoiceUri;
+          const autoLabel = bestFemale
+            ? 👩 ${bestFemale.name.replace(/Microsoft |Google |Apple /gi, '').slice(0, 22)}
+            : '👩 Friendly Woman';
+          let optionsHtml = <option value="auto">${autoLabel}</option>;
+          ranked.slice(0, 8).forEach(v => {
+            const cleanName = v.name.replace(/Microsoft |Google |Apple /gi, '').trim();
+            const isLikelyFemale = scoreFemaleEnglishVoice(v) > 20;
+            const prefix = isLikelyFemale ? '👩 ' : '🗣️ ';
+            optionsHtml += <option value="${encodeURIComponent(v.voiceURI || v.name)}">${prefix}${cleanName}</option>;
+          });
+          selectEl.innerHTML = optionsHtml;
+          if (prevVal && Array.from(selectEl.options).some(o => o.value === prevVal)) {
+            selectEl.value = prevVal;
+          } else {
+            selectEl.value = 'auto';
+          }
+        }
+      } catch (err) {
+        // Ignore voice enumeration issues on restricted browsers
+      }
+    }
+
+    function onManualVoiceChange(val) {
+      unlockAudio();
+      state.selectedVoiceUri = val || 'auto';
+      if (val !== 'auto') {
+        const decoded = decodeURIComponent(val);
+        const found = state.availableVoices.find(v => (v.voiceURI || v.name) === decoded);
+        if (found) {
+          state.resolvedFemaleVoice = found;
+          playPop();
+          speakText("Hi there! I'm ready to play Math Adventure Land with you!", true);
+        }
+      } else {
+        refreshFemaleVoiceList();
+        playPop();
+        speakText("Hello little explorer! Let's have fun learning math words!", true);
+      }
+    }
+
+    function getActiveFemaleVoice() {
+      if (!state.voicesReady || state.availableVoices.length === 0) {
+        refreshFemaleVoiceList();
+      }
+      if (state.selectedVoiceUri && state.selectedVoiceUri !== 'auto') {
+        const decoded = decodeURIComponent(state.selectedVoiceUri);
+        const chosen = state.availableVoices.find(v => (v.voiceURI || v.name) === decoded);
+        if (chosen) return chosen;
+      }
+      return state.resolvedFemaleVoice;
+    }
+
+    function playGentleChimeFallback() {
+      if (!state.sfxOn) return;
+      unlockAudio();
+      playTone(659.25, 0.16, 'sine', 0.08, 0);
+      playTone(880.0, 0.2, 'sine', 0.08, 0.12);
+    }
+
+    // Friendly Human Female Voice-Over Delivery
+    function speakText(text, interrupt = true) {
+      state.lastSpoken = text;
+      if (!('speechSynthesis' in window)) {
+        playGentleChimeFallback();
+        return;
+      }
+
+      try {
+        if (interrupt) {
+          window.speechSynthesis.cancel();
+        }
+
+        const deliverUtterance = () => {
+          const voice = getActiveFemaleVoice();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = (voice && voice.lang) ? voice.lang : 'en-US';
+
+          if (voice) {
+            utter.voice = voice;
+            // Natural human female warmth without sounding overly high/squeaky
+            utter.rate = 0.95;
+            utter.pitch = 1.06;
+          } else {
+            // Fallback when browser hasn't exposed named female voices
+            utter.rate = 0.94;
+            utter.pitch = 1.15;
+          }
+          utter.volume = 1.0;
+
+          utter.onerror = () => {
+            playGentleChimeFallback();
+          };
+
+          window.speechSynthesis.speak(utter);
+        };
+
+        if (!state.voicesReady && (!window.speechSynthesis.getVoices || window.speechSynthesis.getVoices().length === 0)) {
+          let spokenOnce = false;
+          const onceVoicesHandler = () => {
+            refreshFemaleVoiceList();
+            if (!spokenOnce) {
+              spokenOnce = true;
+              deliverUtterance();
+            }
+          };
+          window.speechSynthesis.addEventListener('voiceschanged', onceVoicesHandler, { once: true });
+          deliverUtterance();
+          setTimeout(() => {
+            window.speechSynthesis.removeEventListener('voiceschanged', onceVoicesHandler);
+          }, 1500);
+        } else {
+          deliverUtterance();
+        }
+      } catch (err) {
+        playGentleChimeFallback();
+      }
+    }
+
+    function repeatInstruction() {
+      unlockAudio();
+      playPop();
+      speakText(state.lastSpoken, true);
+    }
+
+    function repeatInstruction() {
+      unlockAudio();
+      playPop();
+      speak(state.lastSpoken, true);
+    }
+
+    /*************************
+     * 6. CONFETTI & FIREWORKS CANVAS ENGINE
+     *************************/
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let fxParticles = [];
+    let fireworksTimer = null;
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFx);
+    resizeFx();
+
+    const PARTY_COLORS = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7', '#ec4899'];
+
+    function burstConfetti(x = window.innerWidth / 2, y = window.innerHeight * 0.45, count = 70) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 8.5;
+        fxParticles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.2,
+          size: 7 + Math.random() * 7,
+          color: PARTY_COLORS[Math.floor(Math.random() * PARTY_COLORS.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          gravity: 0.22,
+          life: 1.0,
+          decay: 0.012 + Math.random() * 0.01,
+          isCircle: Math.random() > 0.65
+        });
+      }
+    }
+
+    function startFinaleFireworks() {
+      stopFinaleFireworks();
+      burstConfetti(fxCanvas.width * 0.3, fxCanvas.height * 0.3, 60);
+      burstConfetti(fxCanvas.width * 0.7, fxCanvas.height * 0.3, 60);
+      fireworksTimer = setInterval(() => {
+        const rx = fxCanvas.width * (0.15 + Math.random() * 0.7);
+        const ry = fxCanvas.height * (0.15 + Math.random() * 0.35);
+        burstConfetti(rx, ry, 55);
+      }, 900);
+    }
+
+    function stopFinaleFireworks() {
+      if (fireworksTimer) {
+        clearInterval(fireworksTimer);
+        fireworksTimer = null;
+      }
+    }
+
+    function renderFxLoop() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.985;
+        p.rot += p.vRot;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          fxParticles.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate((p.rot * Math.PI) / 180);
+        fxCtx.fillStyle = p.color;
+        if (p.isCircle) {
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          fxCtx.fill();
+        } else {
+          fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        }
+        fxCtx.restore();
+      }
+      requestAnimationFrame(renderFxLoop);
+    }
+    requestAnimationFrame(renderFxLoop);
+
+    /*************************
+     * 7. GAME FLOW & DYNAMIC PARK SCENERY
+     *************************/
+    function populateBgStars() {
+      const el = document.getElementById('bg-stars');
+      let html = '';
+      for (let i = 0; i < 45; i++) {
+        const left = (i * 29) % 100;
+        const top = (i * 19) % 85;
+        const delay = (i % 7) * 0.35;
+        const size = i % 3 === 0 ? 'text-xl' : 'text-sm';
+        html += <div class="absolute ${size} text-yellow-200" style="left:${left}%; top:${top}%; animation: twinkle 2.2s infinite ${delay}s;">✦</div>;
+      }
+      el.innerHTML = html;
+    }
+
+    function updateParkScenery(questionIdx) {
+      const zoneIdx = Math.floor(questionIdx / 6) % PARK_ZONES.length;
+      const zone = PARK_ZONES[zoneIdx];
+      document.body.className = zone.theme;
+      document.getElementById('park-zone-label').textContent = zone.name;
+
+      const starsEl = document.getElementById('bg-stars');
+      const rainbowEl = document.getElementById('bg-rainbow');
+      if (zone.theme === 'park-theme-5') {
+        starsEl.classList.remove('hidden');
+        rainbowEl.classList.add('opacity-20');
+      } else {
+        starsEl.classList.add('hidden');
+        rainbowEl.classList.remove('opacity-65');
+      }
+    }
+
+    function updateHud() {
+      const count = state.completedCount;
+      document.getElementById('star-count-label').textContent = ${count} / 36 Stars;
+      const pct = Math.min(100, Math.round((count / 36) * 100));
+      document.getElementById('progress-bar-fill').style.width = ${pct}%;
+
+      const nextMilestone = Math.min(36, (Math.floor(count / 6) + 1) * 6);
+      const nextLabel = document.getElementById('next-surprise-label');
+      if (count >= 36) {
+        nextLabel.textContent = '🏆 All Surprises Unlocked!';
+      } else if (nextMilestone === 36) {
+        nextLabel.textContent = '🏆 Grand Finale at 36!';
+      } else {
+        nextLabel.textContent = 🎁 Surprise at ${nextMilestone}!;
+      }
+    }
+
+    function showScreen(id) {
+      ['screen-start', 'screen-play', 'screen-finale'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+      if (id !== 'screen-finale') stopFinaleFireworks();
+    }
+
+    function startNewGame() {
+      unlockAudio();
+      startBackgroundMusic();
+      playPop();
+
+      state.deck = generateNonConsecutiveDeck(QUESTION_BANK);
+      state.currentIndex = 0;
+      state.completedCount = 0;
+      state.wrongAttempts = 0;
+      state.isTransitioning = false;
+
+      document.getElementById('mascot-avatar').innerHTML = CHARACTER_SVGS.monsterGuide;
+      updateHud();
+      showScreen('screen-play');
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      state.wrongAttempts = 0;
+      state.isTransitioning = false;
+      hideFeedback();
+
+      const q = state.deck[state.currentIndex];
+      updateParkScenery(state.currentIndex);
+
+      // Reset Mascot
+      const mascotEl = document.getElementById('mascot-avatar');
+      mascotEl.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-b from-amber-100 to-yellow-200 border-3 border-amber-400 p-1.5 flex items-center justify-center animate-mascot-idle shrink-0 shadow';
+
+      // Heading & Activity Badge
+      document.getElementById('question-number-heading').textContent = Adventure Challenge ${state.currentIndex + 1} of 36;
+
+      const badgeIcon = document.getElementById('activity-badge-icon');
+      const badgeText = document.getElementById('activity-badge-text');
+      const motionBtn = document.getElementById('btn-toggle-motion');
+
+      if (q.type === 'missing') {
+        badgeIcon.textContent = '✏️';
+        badgeText.textContent = 'Write the Missing Letter';
+        motionBtn.classList.add('hidden');
+      } else if (q.type === 'catch') {
+        badgeIcon.textContent = '🎯';
+        badgeText.textContent = 'Catch the Word';
+        motionBtn.classList.remove('hidden');
+      } else {
+        badgeIcon.textContent = '🌟';
+        badgeText.textContent = 'Choose the Correct Answer';
+        motionBtn.classList.add('hidden');
+      }
+
+      // Instruction & Read Aloud
+      document.getElementById('instruction-text').textContent = q.instruction;
+      speak(q.instruction, true);
+
+      // Render Activity Stage
+      const stage = document.getElementById('activity-stage');
+      if (q.type === 'missing') {
+        renderMissingLetterActivity(stage, q);
+      } else if (q.type === 'catch') {
+        renderCatchWordActivity(stage, q);
+      } else {
+        renderChooseAnswerActivity(stage, q);
+      }
+    }
+
+    /*************************
+     * 8. ACTIVITY 1: WRITE THE MISSING LETTER (5 CREATIVE DESIGNS + TAP/DRAG/TYPE)
+     *************************/
+    function renderMissingLetterActivity(stage, q) {
+      const shuffledOpts = shuffleArray(q.options);
+      const btnColors = [
+        'from-rose-400 to-red-500 border-rose-200',
+        'from-sky-400 to-blue-600 border-sky-200',
+        'from-amber-400 to-orange-500 border-amber-200'
+      ];
+
+      const wordDisplayHtml = buildCreativeMissingWordHtml(q);
+
+      stage.innerHTML = `
+        <div class="flex flex-col items-center justify-center gap-6 w-full py-2">
+          ${wordDisplayHtml}
+
+          <p class="text-slate-500 font-bold text-sm sm:text-base text-center">
+            👆 Tap, drag, or type on your keyboard to fill the empty space!
+          </p>
+
+          <!-- 3 Large Letter Buttons -->
+          <div class="flex items-center justify-center gap-4 sm:gap-7">
+            ${shuffledOpts.map((opt, idx) => `
+              <button
+                data-letter="${opt}"
+                data-correct="${opt === q.answer}"
+                class="missing-opt-btn kid-btn w-20 h-24 sm:w-28 sm:h-32 rounded-3xl bg-gradient-to-b ${btnColors[idx % btnColors.length]} border-4 text-white text-5xl sm:text-6xl font-bold flex
