@@ -512,9 +512,9 @@
   </div>
 
   <script>
-    /*************************
+    /*************************************************************************
      * 1. CUSTOM SVG CHARACTERS & ILLUSTRATIONS
-     *************************/
+     *************************************************************************/
     const CHARACTER_SVGS = {
       monsterGuide: `
         <!-- Friendly Purple-Blue Park Guide Monster -->
@@ -596,11 +596,11 @@
       { name: 'Outer Space Star Adventure', theme: 'park-theme-5' }
     ];
 
-    /*************************
+    /*************************************************************************
      * 2. EXACT 36-QUESTION MIXED CURRICULUM BANK
      *    - 6 words × 6 questions = 36 questions
      *    - 12 Missing-Letter, 12 Catch-the-Word, 12 Choose-the-Correct-Answer
-     *************************/
+     *************************************************************************/
     const QUESTION_BANK = [
       // === SIX (6 Questions: 2 Missing, 2 Catch, 2 Choose) ===
       {
@@ -835,9 +835,9 @@
       "You can do it!"
     ];
 
-    /*************************
+    /*************************************************************************
      * 3. CONSTRAINT-BASED SHUFFLE (NO CONSECUTIVE SAME TARGET WORD)
-     *************************/
+     *************************************************************************/
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -887,9 +887,9 @@
       return shuffleArray(questions);
     }
 
-    /*************************
+    /*************************************************************************
      * 4. GAME STATE
-     *************************/
+     *************************************************************************/
     const state = {
       deck: [],
       currentIndex: 0,
@@ -908,9 +908,9 @@
       voicesReady: false
     };
 
-    /*************************
+    /*************************************************************************
      * 5. WEB AUDIO API SOUND EFFECTS & MUSIC + SPEECH SYNTHESIS
-     *************************/
+     *************************************************************************/
     let audioCtx = null;
 
     function unlockAudio() {
@@ -1162,14 +1162,14 @@
         if (selectEl) {
           const prevVal = state.selectedVoiceUri;
           const autoLabel = bestFemale
-            ? 👩 ${bestFemale.name.replace(/Microsoft |Google |Apple /gi, '').slice(0, 22)}
+            ? `👩 ${bestFemale.name.replace(/Microsoft |Google |Apple /gi, '').slice(0, 22)}`
             : '👩 Friendly Woman';
-          let optionsHtml = <option value="auto">${autoLabel}</option>;
+          let optionsHtml = `<option value="auto">${autoLabel}</option>`;
           ranked.slice(0, 8).forEach(v => {
             const cleanName = v.name.replace(/Microsoft |Google |Apple /gi, '').trim();
             const isLikelyFemale = scoreFemaleEnglishVoice(v) > 20;
             const prefix = isLikelyFemale ? '👩 ' : '🗣️ ';
-            optionsHtml += <option value="${encodeURIComponent(v.voiceURI || v.name)}">${prefix}${cleanName}</option>;
+            optionsHtml += `<option value="${encodeURIComponent(v.voiceURI || v.name)}">${prefix}${cleanName}</option>`;
           });
           selectEl.innerHTML = optionsHtml;
           if (prevVal && Array.from(selectEl.options).some(o => o.value === prevVal)) {
@@ -1291,9 +1291,9 @@
       speak(state.lastSpoken, true);
     }
 
-    /*************************
+    /*************************************************************************
      * 6. CONFETTI & FIREWORKS CANVAS ENGINE
-     *************************/
+     *************************************************************************/
     const fxCanvas = document.getElementById('fx-canvas');
     const fxCtx = fxCanvas.getContext('2d');
     let fxParticles = [];
@@ -1378,9 +1378,9 @@
     }
     requestAnimationFrame(renderFxLoop);
 
-    /*************************
+    /*************************************************************************
      * 7. GAME FLOW & DYNAMIC PARK SCENERY
-     *************************/
+     *************************************************************************/
     function populateBgStars() {
       const el = document.getElementById('bg-stars');
       let html = '';
@@ -1389,7 +1389,7 @@
         const top = (i * 19) % 85;
         const delay = (i % 7) * 0.35;
         const size = i % 3 === 0 ? 'text-xl' : 'text-sm';
-        html += <div class="absolute ${size} text-yellow-200" style="left:${left}%; top:${top}%; animation: twinkle 2.2s infinite ${delay}s;">✦</div>;
+        html += `<div class="absolute ${size} text-yellow-200" style="left:${left}%; top:${top}%; animation: twinkle 2.2s infinite ${delay}s;">✦</div>`;
       }
       el.innerHTML = html;
     }
@@ -1413,9 +1413,9 @@
 
     function updateHud() {
       const count = state.completedCount;
-      document.getElementById('star-count-label').textContent = ${count} / 36 Stars;
+      document.getElementById('star-count-label').textContent = `${count} / 36 Stars`;
       const pct = Math.min(100, Math.round((count / 36) * 100));
-      document.getElementById('progress-bar-fill').style.width = ${pct}%;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
 
       const nextMilestone = Math.min(36, (Math.floor(count / 6) + 1) * 6);
       const nextLabel = document.getElementById('next-surprise-label');
@@ -1424,7 +1424,7 @@
       } else if (nextMilestone === 36) {
         nextLabel.textContent = '🏆 Grand Finale at 36!';
       } else {
-        nextLabel.textContent = 🎁 Surprise at ${nextMilestone}!;
+        nextLabel.textContent = `🎁 Surprise at ${nextMilestone}!`;
       }
     }
 
@@ -1466,7 +1466,7 @@
       mascotEl.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-b from-amber-100 to-yellow-200 border-3 border-amber-400 p-1.5 flex items-center justify-center animate-mascot-idle shrink-0 shadow';
 
       // Heading & Activity Badge
-      document.getElementById('question-number-heading').textContent = Adventure Challenge ${state.currentIndex + 1} of 36;
+      document.getElementById('question-number-heading').textContent = `Adventure Challenge ${state.currentIndex + 1} of 36`;
 
       const badgeIcon = document.getElementById('activity-badge-icon');
       const badgeText = document.getElementById('activity-badge-text');
@@ -1501,9 +1501,9 @@
       }
     }
 
-    /*************************
+    /*************************************************************************
      * 8. ACTIVITY 1: WRITE THE MISSING LETTER (5 CREATIVE DESIGNS + TAP/DRAG/TYPE)
-     *************************/
+     *************************************************************************/
     function renderMissingLetterActivity(stage, q) {
       const shuffledOpts = shuffleArray(q.options);
       const btnColors = [
